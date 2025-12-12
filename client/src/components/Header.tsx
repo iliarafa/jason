@@ -39,7 +39,7 @@ export default function Header() {
         <Link href="/docs">
           <Button variant="ghost" className="gap-2" data-testid="link-docs">
             <BookOpen className="w-4 h-4" />
-            <span className="hidden sm:inline">Docs</span>
+            <span className="hidden sm:inline">Documentation</span>
           </Button>
         </Link>
         <Button

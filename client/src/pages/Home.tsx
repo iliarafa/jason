@@ -2,7 +2,6 @@ import { useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PromptInput from "@/components/PromptInput";
-import ExamplePrompts from "@/components/ExamplePrompts";
 import CodeOutput from "@/components/CodeOutput";
 
 export default function Home() {
@@ -36,10 +35,6 @@ export default function Home() {
     setIsLoading(false);
   };
 
-  const handleSelectExample = (examplePrompt: string) => {
-    setPrompt(examplePrompt);
-    setOutput(null);
-  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -50,10 +45,6 @@ export default function Home() {
             <p className="text-muted-foreground">
               Transform casual prompts into structured dictionaries with nested objects, lists, and any keys needed to capture your intent clearly and consistently.
             </p>
-          </div>
-          
-          <div className="mb-6">
-            <ExamplePrompts onSelect={handleSelectExample} />
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
