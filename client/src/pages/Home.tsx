@@ -42,7 +42,7 @@ export default function Home() {
       <main className="flex-1 py-8">
         <div className="max-w-6xl mx-auto px-6">
           <div className="mb-8">
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-[14px] font-medium">
               Transform casual prompts into structured dictionaries with nested objects, lists, and any keys needed to capture your intent clearly and consistently.
             </p>
           </div>
