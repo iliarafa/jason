@@ -13,16 +13,16 @@ const examples = [
     prompt: "Will it snow this weekend? Do I need to put on snow tyres? Don't reference the Weather Channel.",
   },
   {
-    title: "Recipe Helper",
-    prompt: "I have chicken, rice, and some vegetables. What can I make for dinner? Keep it healthy and under 30 minutes. Write it like a friendly cooking show host.",
+    title: "App Features",
+    prompt: "Create a recipe app with user accounts, recipe search by ingredient, favorites list, shopping list generator, and meal planning. Use modern UI with dark mode support.",
   },
   {
-    title: "Email Drafting",
-    prompt: "Help me write an email to my boss asking for time off next week. Be professional but not too formal. I want to go to a concert.",
+    title: "Project Planning",
+    prompt: "Plan a birthday party for 20 people. Need venue options (indoor/outdoor), catering with vegetarian options, entertainment for kids and adults, budget under $500, and a backup plan for rain.",
   },
   {
-    title: "Code Review",
-    prompt: "Review my Python function and suggest improvements. Focus on readability and performance. Explain like I'm a junior developer.",
+    title: "Learning Path",
+    prompt: "I want to learn machine learning. Start with Python basics, then move to pandas and numpy, then scikit-learn, and finally deep learning with PyTorch. Include project ideas for each stage.",
   },
 ];
 

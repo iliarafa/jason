@@ -22,27 +22,56 @@ export async function registerRoutes(
 
       const systemPrompt = `You are an expert at analyzing natural language prompts and converting them into structured dictionaries for AI systems.
 
-Given a user's casual prompt, extract and structure it into this exact JSON format:
-{
-  "identity": "who the AI should be/act as (role, persona, expertise)",
-  "task": "what the AI should do (the main action)",
-  "objective": "why/the goal behind the task (the purpose)",
-  "specifications": "how to approach it (constraints, requirements, things to avoid)",
-  "response_format": "expected output style/format"
-}
+Transform the user's casual prompt into a well-organized JSON dictionary that captures all the information, intent, and structure implied by their words.
 
-Here's an example:
+Rules:
+1. Use snake_case keys derived from concepts in the prompt
+2. Create nested dictionaries when there are hierarchical relationships
+3. Use arrays/lists when multiple items of the same type exist
+4. Infer structure from bullets, numbering, or logical groupings
+5. Include keys like "identity", "task", "objective", "specifications", "constraints", "output_format" when relevant - but ONLY when the prompt implies them
+6. Add any other keys that meaningfully capture the prompt's intent
+7. Nest dictionaries as deeply as needed to preserve meaning
+8. Return ONLY valid JSON with double-quoted strings, no trailing commas, no markdown fences
+
+Example 1 - Simple prompt:
 Input: "Will it snow this weekend? Do I need to put on snow tyres? Don't reference the Weather Channel."
 Output:
 {
   "identity": "an elite weatherman who is also a car enthusiast",
   "task": "check weekend weather and report",
-  "objective": "we want to know if we need to change to snow tyres",
-  "specifications": "avoid the Weather Channel",
+  "objective": "determine if snow tyres are needed",
+  "constraints": {
+    "sources_to_avoid": ["Weather Channel"]
+  },
   "response_format": "tv weather report"
 }
 
-Analyze the intent behind the user's words. If something isn't explicitly stated, make a reasonable inference based on context. Always return valid JSON only, no additional text.`;
+Example 2 - Complex prompt with lists:
+Input: "Create a recipe app. It should have user accounts, a search feature for recipes by ingredient, and the ability to save favorites. Use a modern design."
+Output:
+{
+  "project_type": "recipe application",
+  "features": {
+    "authentication": {
+      "type": "user accounts",
+      "capabilities": ["signup", "login", "profile"]
+    },
+    "search": {
+      "method": "by ingredient",
+      "target": "recipes"
+    },
+    "favorites": {
+      "action": "save",
+      "user_specific": true
+    }
+  },
+  "design": {
+    "style": "modern"
+  }
+}
+
+Analyze the prompt deeply. Extract all explicit and implicit information into a logical, hierarchical structure.`;
 
       const message = await anthropic.messages.create({
         model: "claude-sonnet-4-5",

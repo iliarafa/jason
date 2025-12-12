@@ -48,7 +48,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6">
           <div className="mb-8">
             <p className="text-muted-foreground">
-              Transform casual AI prompts into structured dictionaries with identity, task, objective, specifications, and response format for clearer, more consistent results.
+              Transform casual prompts into structured dictionaries with nested objects, lists, and any keys needed to capture your intent clearly and consistently.
             </p>
           </div>
           
