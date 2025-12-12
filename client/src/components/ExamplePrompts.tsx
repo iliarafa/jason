@@ -56,6 +56,54 @@ const allExamples = [
     title: "Study Guide",
     prompt: "Help me prepare for the AWS Solutions Architect exam. Break down key topics, practice question strategies, hands-on lab suggestions, and a 30-day study schedule.",
   },
+  {
+    title: "Wedding Planning",
+    prompt: "Plan a wedding for 100 guests. Need venue checklist, vendor categories, timeline from engagement to wedding day, budget allocation, and guest management system.",
+  },
+  {
+    title: "Podcast Launch",
+    prompt: "Help me launch a tech podcast. Cover equipment needs, hosting platforms, episode structure, guest outreach templates, and promotion strategy for the first 10 episodes.",
+  },
+  {
+    title: "Garden Design",
+    prompt: "Design a backyard vegetable garden for beginners. Include layout options, seasonal planting schedule, companion plants, pest control methods, and tool recommendations.",
+  },
+  {
+    title: "Book Writing",
+    prompt: "Help me outline a fantasy novel. Need world-building elements, character archetypes, plot structure with three acts, conflict types, and chapter breakdown for 80,000 words.",
+  },
+  {
+    title: "Investment Strategy",
+    prompt: "Create a beginner investment plan. Cover emergency fund, retirement accounts, index funds vs individual stocks, risk tolerance assessment, and monthly contribution schedule.",
+  },
+  {
+    title: "Language Learning",
+    prompt: "Create a 6-month Spanish learning plan. Include daily practice routines, app recommendations, conversation practice methods, grammar milestones, and immersion activities.",
+  },
+  {
+    title: "Pet Adoption",
+    prompt: "Guide me through adopting a rescue dog. Cover breed considerations, home preparation checklist, first week essentials, training basics, and vet visit schedule.",
+  },
+  {
+    title: "Conference Talk",
+    prompt: "Help me prepare a 30-minute conference talk on API design. Need slide structure, key points per section, demo ideas, Q&A preparation, and timing breakdown.",
+  },
+  {
+    title: "Side Hustle",
+    prompt: "Plan a freelance graphic design business. Cover portfolio requirements, pricing strategy, client acquisition channels, contract templates, and time management for evenings and weekends.",
+  },
+  {
+    title: "Moving Checklist",
+    prompt: "Create a complete moving checklist for relocating to a new city. Include timeline from 8 weeks out, utility transfers, address changes, packing strategy, and first-week essentials.",
+  },
+  {
+    title: "Debate Prep",
+    prompt: "Help me prepare arguments for a debate on renewable energy. Cover main points for and against, rebuttals to common counterarguments, statistics to cite, and closing statement structure.",
+  },
+  {
+    title: "Course Creation",
+    prompt: "Help me create an online course about JavaScript. Need module breakdown, lesson formats, quiz strategies, project assignments, and platform comparison for hosting.",
+  },
 ];
 
 function shuffleArray<T>(array: T[]): T[] {
