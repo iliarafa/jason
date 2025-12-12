@@ -16,52 +16,23 @@ export default function Home() {
     setIsLoading(true);
     setOutput(null);
     
-    // todo: remove mock functionality - replace with actual API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    const mockOutput = `{
-    "task": "function_definition",
-    "intent": "${prompt.slice(0, 50)}...",
-    "components": {
-        "action": "process_input",
-        "subject": "user_data",
-        "constraints": [
-            "validate_input",
-            "handle_errors"
-        ]
-    },
-    "parameters": {
-        "input_1": {
-            "type": "string",
-            "required": True,
-            "description": "Primary input parameter"
-        },
-        "input_2": {
-            "type": "int",
-            "required": False,
-            "default": 0,
-            "description": "Optional numeric parameter"
-        }
-    },
-    "expected_output": {
-        "type": "dict",
-        "structure": {
-            "success": "bool",
-            "data": "any",
-            "message": "string"
-        }
-    },
-    "validation_rules": [
-        "input_1 must not be empty",
-        "input_2 must be non-negative"
-    ],
-    "error_handling": {
-        "strategy": "return_error_dict",
-        "include_traceback": False
+    try {
+      const response = await fetch("/api/convert", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to convert prompt");
+      }
+      
+      const data = await response.json();
+      setOutput(JSON.stringify(data.structured, null, 4));
+    } catch (error) {
+      console.error("Conversion error:", error);
+      setOutput("Error: Failed to convert prompt. Please try again.");
     }
-}`;
-    
-    setOutput(mockOutput);
     setIsLoading(false);
   };
 
@@ -77,7 +48,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6">
           <div className="mb-8">
             <p className="text-muted-foreground">
-              Transform your natural language prompts into structured Python dictionaries for clarity and consistency.
+              Transform casual AI prompts into structured dictionaries with identity, task, objective, specifications, and response format for clearer, more consistent results.
             </p>
           </div>
           

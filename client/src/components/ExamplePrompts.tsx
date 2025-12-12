@@ -9,20 +9,20 @@ interface ExamplePromptsProps {
 
 const examples = [
   {
-    title: "Function with validation",
-    prompt: "Create a function that takes a user's email and password, validates the email format and ensures the password is at least 8 characters with one number",
+    title: "Weather & Car Advice",
+    prompt: "Will it snow this weekend? Do I need to put on snow tyres? Don't reference the Weather Channel.",
   },
   {
-    title: "API request handler",
-    prompt: "Build an API endpoint that accepts a product ID, fetches product details, applies a discount if available, and returns the final price with tax",
+    title: "Recipe Helper",
+    prompt: "I have chicken, rice, and some vegetables. What can I make for dinner? Keep it healthy and under 30 minutes. Write it like a friendly cooking show host.",
   },
   {
-    title: "Data processing",
-    prompt: "Write a function that takes a list of transactions, filters out refunds, groups by category, and calculates total spending per category",
+    title: "Email Drafting",
+    prompt: "Help me write an email to my boss asking for time off next week. Be professional but not too formal. I want to go to a concert.",
   },
   {
-    title: "User authentication",
-    prompt: "Create a login handler that accepts username and password, checks against stored credentials, generates a session token, and returns user profile data",
+    title: "Code Review",
+    prompt: "Review my Python function and suggest improvements. Focus on readability and performance. Explain like I'm a junior developer.",
   },
 ];
 
