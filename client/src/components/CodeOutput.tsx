@@ -1,20 +1,42 @@
 import { Button } from "@/components/ui/button";
-import { Check, Copy, Code2 } from "lucide-react";
+import { Check, Copy, Code2, ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { Card } from "@/components/ui/card";
+
+interface DebugInfo {
+  total_attempts: number;
+  is_satisfactory: boolean;
+  attempts: Array<{ attempt: number; output: string; feedback: string }>;
+}
 
 interface CodeOutputProps {
   code: string | null;
   isLoading?: boolean;
+  debugMode?: boolean;
+  debugInfo?: DebugInfo | null;
 }
 
-export default function CodeOutput({ code, isLoading }: CodeOutputProps) {
+export default function CodeOutput({ code, isLoading, debugMode, debugInfo }: CodeOutputProps) {
   const [copied, setCopied] = useState(false);
+  const [expandedAttempts, setExpandedAttempts] = useState<Set<number>>(new Set());
 
   const handleCopy = async () => {
     if (!code) return;
     await navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const toggleAttempt = (attempt: number) => {
+    setExpandedAttempts(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(attempt)) {
+        newSet.delete(attempt);
+      } else {
+        newSet.add(attempt);
+      }
+      return newSet;
+    });
   };
 
   if (isLoading) {
@@ -74,6 +96,57 @@ export default function CodeOutput({ code, isLoading }: CodeOutputProps) {
           {code}
         </pre>
       </div>
+
+      {debugMode && debugInfo && (
+        <div className="flex flex-col gap-4 mt-4">
+          <h3 className="text-md font-medium text-muted-foreground">Self-Correction Process</h3>
+          
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <span data-testid="text-total-attempts">
+              Total attempts: {debugInfo.total_attempts}
+            </span>
+            <span data-testid="text-satisfactory-status">
+              Status: {debugInfo.is_satisfactory ? "Satisfactory" : "Max retries reached"}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            {debugInfo.attempts.map((attempt) => (
+              <Card key={attempt.attempt} className="p-3">
+                <button
+                  onClick={() => toggleAttempt(attempt.attempt)}
+                  className="w-full flex items-center gap-2 text-left hover-elevate active-elevate-2 rounded-md p-1 -m-1"
+                  data-testid={`button-toggle-attempt-${attempt.attempt}`}
+                >
+                  {expandedAttempts.has(attempt.attempt) ? (
+                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  )}
+                  <span className="font-medium text-sm">Attempt {attempt.attempt}</span>
+                </button>
+                
+                {expandedAttempts.has(attempt.attempt) && (
+                  <div className="mt-3 flex flex-col gap-3">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Critic Feedback:</p>
+                      <p className="text-sm bg-muted rounded-md p-2" data-testid={`text-feedback-${attempt.attempt}`}>
+                        {attempt.feedback}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Generated Output:</p>
+                      <pre className="text-xs font-mono bg-muted rounded-md p-2 overflow-auto max-h-48" data-testid={`text-attempt-output-${attempt.attempt}`}>
+                        {attempt.output}
+                      </pre>
+                    </div>
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

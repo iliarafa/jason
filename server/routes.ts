@@ -1,26 +1,36 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import Anthropic from "@anthropic-ai/sdk";
+import { StateGraph, START, END, Annotation } from "@langchain/langgraph";
+import { ChatAnthropic } from "@langchain/anthropic";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
+const model = new ChatAnthropic({
+  model: "claude-sonnet-4-5",
+  maxTokens: 1024,
+  anthropicApiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
+  anthropicApiUrl: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
 });
 
-export async function registerRoutes(
-  httpServer: Server,
-  app: Express
-): Promise<Server> {
-  app.post("/api/convert", async (req, res) => {
-    try {
-      const { prompt } = req.body;
-      
-      if (!prompt || typeof prompt !== "string") {
-        return res.status(400).json({ error: "Prompt is required" });
-      }
+const AgentState = Annotation.Root({
+  input_text: Annotation<string>(),
+  current_structure: Annotation<string | null>({
+    default: () => null,
+  }),
+  critique_feedback: Annotation<string | null>({
+    default: () => null,
+  }),
+  attempt_count: Annotation<number>({
+    default: () => 0,
+  }),
+  is_satisfactory: Annotation<boolean>({
+    default: () => false,
+  }),
+  attempts_history: Annotation<Array<{ attempt: number; output: string; feedback: string }>>({
+    default: () => [],
+  }),
+});
 
-      const systemPrompt = `You are an expert at analyzing natural language prompts and converting them into structured dictionaries for AI systems.
+const generatorSystemPrompt = `You are an expert at analyzing natural language prompts and converting them into structured dictionaries for AI systems.
 
 Transform the user's casual prompt into a well-organized JSON dictionary that captures all the information, intent, and structure implied by their words.
 
@@ -73,38 +83,143 @@ Output:
 
 Analyze the prompt deeply. Extract all explicit and implicit information into a logical, hierarchical structure.`;
 
-      const message = await anthropic.messages.create({
-        model: "claude-sonnet-4-5",
-        max_tokens: 1024,
-        messages: [
-          {
-            role: "user",
-            content: `Convert this prompt into a structured dictionary:\n\n"${prompt}"`,
-          },
-        ],
-        system: systemPrompt,
+const criticSystemPrompt = `You are a quality assurance expert for structured dictionaries. Your job is to review JSON dictionaries created from natural language prompts and provide constructive feedback.
+
+Evaluate the dictionary based on:
+1. COMPLETENESS: Does it capture all explicit and implicit information from the prompt?
+2. STRUCTURE: Is the hierarchy logical? Are nested objects used appropriately?
+3. KEYS: Are the keys descriptive and following snake_case convention?
+4. ARRAYS: Are lists used where multiple items of the same type exist?
+5. VALIDITY: Is it valid JSON with proper formatting?
+
+Respond with a JSON object containing:
+{
+  "is_satisfactory": true/false,
+  "feedback": "Your detailed feedback here. If satisfactory, explain why. If not, explain what's missing or could be improved."
+}
+
+Be constructive but not overly critical. A dictionary is satisfactory if it reasonably captures the prompt's intent, even if not perfect.`;
+
+async function generatorNode(state: typeof AgentState.State): Promise<Partial<typeof AgentState.State>> {
+  const attemptCount = state.attempt_count + 1;
+  
+  let userMessage = `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"`;
+  
+  if (state.critique_feedback && state.current_structure) {
+    userMessage = `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the dictionary based on this feedback.`;
+  }
+  
+  const response = await model.invoke([
+    { role: "system", content: generatorSystemPrompt },
+    { role: "user", content: userMessage },
+  ]);
+  
+  let jsonText = String(response.content).trim();
+  
+  const jsonStart = jsonText.indexOf("{");
+  const jsonEnd = jsonText.lastIndexOf("}");
+  
+  if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd >= jsonStart) {
+    jsonText = jsonText.slice(jsonStart, jsonEnd + 1);
+  }
+  
+  return {
+    current_structure: jsonText,
+    attempt_count: attemptCount,
+  };
+}
+
+async function criticNode(state: typeof AgentState.State): Promise<Partial<typeof AgentState.State>> {
+  const userMessage = `Original prompt: "${state.input_text}"\n\nGenerated dictionary:\n${state.current_structure}\n\nEvaluate this dictionary and provide your assessment.`;
+  
+  const response = await model.invoke([
+    { role: "system", content: criticSystemPrompt },
+    { role: "user", content: userMessage },
+  ]);
+  
+  let responseText = String(response.content).trim();
+  
+  const jsonStart = responseText.indexOf("{");
+  const jsonEnd = responseText.lastIndexOf("}");
+  
+  let isSatisfactory = true;
+  let feedback = "Satisfactory";
+  
+  if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd >= jsonStart) {
+    try {
+      const critique = JSON.parse(responseText.slice(jsonStart, jsonEnd + 1));
+      isSatisfactory = critique.is_satisfactory === true;
+      feedback = critique.feedback || "No feedback provided";
+    } catch {
+      isSatisfactory = true;
+      feedback = "Could not parse critique, accepting result";
+    }
+  }
+  
+  const newHistoryEntry = {
+    attempt: state.attempt_count,
+    output: state.current_structure || "",
+    feedback: feedback,
+  };
+  
+  return {
+    is_satisfactory: isSatisfactory,
+    critique_feedback: feedback,
+    attempts_history: [...state.attempts_history, newHistoryEntry],
+  };
+}
+
+function shouldContinue(state: typeof AgentState.State): "generator" | "__end__" {
+  if (state.is_satisfactory) {
+    return "__end__";
+  }
+  if (state.attempt_count >= 3) {
+    return "__end__";
+  }
+  return "generator";
+}
+
+const workflow = new StateGraph(AgentState)
+  .addNode("generator", generatorNode)
+  .addNode("critic", criticNode)
+  .addEdge(START, "generator")
+  .addEdge("generator", "critic")
+  .addConditionalEdges("critic", shouldContinue);
+
+const compiledGraph = workflow.compile();
+
+export async function registerRoutes(
+  httpServer: Server,
+  app: Express
+): Promise<Server> {
+  app.post("/api/convert", async (req, res) => {
+    try {
+      const { prompt } = req.body;
+      
+      if (!prompt || typeof prompt !== "string") {
+        return res.status(400).json({ error: "Prompt is required" });
+      }
+
+      const result = await compiledGraph.invoke({
+        input_text: prompt,
       });
 
-      const content = message.content[0];
-      if (content.type !== "text") {
-        throw new Error("Unexpected response type");
+      let structured: Record<string, unknown>;
+      try {
+        structured = JSON.parse(result.current_structure || "{}");
+      } catch {
+        console.error("Failed to parse final structure:", result.current_structure);
+        throw new Error("Invalid JSON output");
       }
 
-      let jsonText = content.text.trim();
-      
-      // Extract JSON from response - handle markdown fences and extra text
-      const jsonStart = jsonText.indexOf("{");
-      const jsonEnd = jsonText.lastIndexOf("}");
-      
-      if (jsonStart === -1 || jsonEnd === -1 || jsonEnd < jsonStart) {
-        console.error("Could not find JSON in response:", jsonText);
-        throw new Error("Invalid response format");
-      }
-      
-      jsonText = jsonText.slice(jsonStart, jsonEnd + 1);
-
-      const structured = JSON.parse(jsonText);
-      res.json({ structured });
+      res.json({
+        structured,
+        debug: {
+          total_attempts: result.attempt_count,
+          is_satisfactory: result.is_satisfactory,
+          attempts: result.attempts_history,
+        },
+      });
     } catch (error) {
       console.error("Convert error:", error);
       res.status(500).json({ error: "Failed to convert prompt" });
