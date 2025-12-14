@@ -34,7 +34,19 @@ export default function Documentation() {
               <h2 className="text-xl font-semibold">Why Structure Matters</h2>
             </div>
             <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
-              <p className="text-gray-600 dark:text-muted-foreground leading-relaxed" data-testid="text-problem">If you are building AI apps, conversational output is a bug. A paragraph of unstructured text cannot be piped into an API, a CRM, or a database. You need zero-ambiguity data. Speak JSON forces Large Language Models to abandon narrative prose and output validated schemas every time.</p>
+              <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4" data-testid="text-problem-1">
+                Whether you're engineering code or art, unstructured conversational output can hinder automation—a bug in workflows needing precision.
+              </p>
+              <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-6" data-testid="text-problem-2">
+                A paragraph of free-form text can't be easily piped into an API or provide the exact parameter control required for tasks like professional image generation. Speak JSON guides Large Language Models toward structured, actionable outputs like JSON specs, ditching narrative prose when it suits your needs—be it a database entry or a detailed Midjourney prompt.
+              </p>
+              <div className="bg-gray-100 dark:bg-muted p-4 rounded-md font-mono text-sm text-gray-800 dark:text-foreground overflow-x-auto">
+                <pre>{`{
+  "prompt": "A surreal landscape with floating islands",
+  "style": "cyberpunk",
+  "resolution": "4K"
+}`}</pre>
+              </div>
             </div>
           </section>
 
