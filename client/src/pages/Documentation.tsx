@@ -51,7 +51,7 @@ export default function Documentation() {
                   <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#7be382] text-white flex items-center justify-center font-semibold text-sm">1</div>
                   <div>
                     <h3 className="font-medium mb-1">Input Chaos</h3>
-                    <p className="text-gray-600 dark:text-muted-foreground">You speak natural language—messy, vague, or complex.</p>
+                    <p className="text-gray-600 dark:text-muted-foreground">You speak natural language— vague, or complex.</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
