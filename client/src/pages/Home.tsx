@@ -4,7 +4,8 @@ import PromptInput from "@/components/PromptInput";
 import CodeOutput from "@/components/CodeOutput";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Terminal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Terminal, Database, Image } from "lucide-react";
 
 interface DebugInfo {
   total_attempts: number;
@@ -13,6 +14,7 @@ interface DebugInfo {
 }
 
 type LoadingPhase = "idle" | "drafting" | "critiquing" | "refining" | "complete";
+type Mode = "standard" | "midjourney";
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
@@ -21,6 +23,7 @@ export default function Home() {
   const [debugMode, setDebugMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState<LoadingPhase>("idle");
+  const [mode, setMode] = useState<Mode>("standard");
 
   useEffect(() => {
     if (!isLoading) {
@@ -49,7 +52,7 @@ export default function Home() {
       const response = await fetch("/api/convert", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify({ prompt, mode }),
       });
       
       if (!response.ok) {
@@ -75,9 +78,28 @@ export default function Home() {
         <div className="border-b border-border/50 bg-card/30">
           <div className="max-w-7xl mx-auto px-6 py-4">
             <div className="flex items-center justify-between gap-4 flex-wrap">
-              <p className="text-muted-foreground text-sm max-w-2xl">
-                Transform natural language prompts into structured Python dictionaries with nested objects, lists, and dynamic keys.
-              </p>
+              <div className="flex items-center gap-2 bg-muted rounded-lg p-1">
+                <Button
+                  variant={mode === "standard" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setMode("standard")}
+                  className="gap-2"
+                  data-testid="button-mode-standard"
+                >
+                  <Database className="w-4 h-4" />
+                  Standard Data
+                </Button>
+                <Button
+                  variant={mode === "midjourney" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setMode("midjourney")}
+                  className="gap-2"
+                  data-testid="button-mode-midjourney"
+                >
+                  <Image className="w-4 h-4" />
+                  Midjourney Prompt
+                </Button>
+              </div>
               <div className="flex items-center gap-3 bg-muted/50 rounded-full px-4 py-2">
                 <Terminal className="w-4 h-4 text-muted-foreground" />
                 <Label htmlFor="debug-mode" className="text-sm cursor-pointer text-muted-foreground">
@@ -102,6 +124,7 @@ export default function Home() {
                 onChange={setPrompt}
                 onConvert={handleConvert}
                 isLoading={isLoading}
+                mode={mode}
               />
             </div>
             <div className="flex flex-col min-h-[500px] lg:min-h-0 lg:h-[calc(100vh-220px)]">

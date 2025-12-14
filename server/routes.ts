@@ -13,6 +13,9 @@ const model = new ChatAnthropic({
 
 const AgentState = Annotation.Root({
   input_text: Annotation<string>(),
+  mode: Annotation<string>({
+    default: () => "standard",
+  }),
   current_structure: Annotation<string | null>({
     default: () => null,
   }),
@@ -30,7 +33,7 @@ const AgentState = Annotation.Root({
   }),
 });
 
-const generatorSystemPrompt = `You are an expert at analyzing natural language prompts and converting them into structured dictionaries for AI systems.
+const standardSystemPrompt = `You are an expert at analyzing natural language prompts and converting them into structured dictionaries for AI systems.
 
 Transform the user's casual prompt into a well-organized JSON dictionary that captures all the information, intent, and structure implied by their words.
 
@@ -83,6 +86,36 @@ Output:
 
 Analyze the prompt deeply. Extract all explicit and implicit information into a logical, hierarchical structure.`;
 
+const midjourneySystemPrompt = `You are an expert AI Art Curator. Transform the user's idea into a detailed, attribute-rich prompt structure suitable for high-end image generation.
+
+You MUST output a JSON object with EXACTLY these keys (ImagePromptSchema):
+- "subject": A detailed description of the main focus/subject of the image
+- "medium": The artistic medium (e.g., "photography", "3D render", "oil painting", "digital art", "watercolor", "pencil sketch")
+- "style": An array of artistic styles (e.g., ["Cyberpunk", "Minimalist", "Art Nouveau", "Surrealist", "Hyperrealistic"])
+- "lighting": The lighting setup (e.g., "Cinematic", "Natural", "Studio", "Golden hour", "Neon", "Dramatic chiaroscuro")
+- "color_palette": An array of colors that define the mood (e.g., ["deep purple", "electric blue", "soft gold"])
+- "composition": Camera/framing details (e.g., "Wide angle", "Macro", "Rule of thirds", "Bird's eye view", "Portrait close-up")
+
+Rules:
+1. Always include ALL six keys, even if you need to infer reasonable defaults
+2. Be specific and descriptive - vague prompts should be enhanced with creative details
+3. The "style" and "color_palette" fields must be arrays
+4. Return ONLY valid JSON with double-quoted strings, no trailing commas, no markdown fences
+
+Example:
+Input: "A futuristic city made of crystal"
+Output:
+{
+  "subject": "A sprawling metropolis constructed entirely of translucent crystal spires, with geometric buildings that refract light into rainbow patterns, hovering transport pods, and citizens in sleek attire walking on crystalline bridges",
+  "medium": "3D render",
+  "style": ["Cyberpunk", "Art Deco", "Crystalline architecture"],
+  "lighting": "Golden hour with prismatic light refractions",
+  "color_palette": ["iridescent white", "soft blue", "prismatic rainbow", "rose gold accents"],
+  "composition": "Wide angle establishing shot, low perspective looking up at towering crystal skyscrapers"
+}
+
+Transform the user's simple idea into a rich, evocative image prompt structure.`;
+
 const criticSystemPrompt = `You are a quality assurance expert for structured dictionaries. Your job is to review JSON dictionaries created from natural language prompts and provide constructive feedback.
 
 Evaluate the dictionary based on:
@@ -100,17 +133,46 @@ Respond with a JSON object containing:
 
 Be constructive but not overly critical. A dictionary is satisfactory if it reasonably captures the prompt's intent, even if not perfect.`;
 
+const midjourneyCriticSystemPrompt = `You are a quality assurance expert for AI image prompt structures. Your job is to review ImagePromptSchema dictionaries and ensure they follow the required format.
+
+The ImagePromptSchema MUST have exactly these keys:
+- "subject" (string): Detailed description of the main focus
+- "medium" (string): Artistic medium
+- "style" (array): List of artistic styles
+- "lighting" (string): Lighting description
+- "color_palette" (array): List of colors
+- "composition" (string): Camera/framing details
+
+Evaluate based on:
+1. SCHEMA COMPLIANCE: Does it have all 6 required keys with correct types?
+2. DESCRIPTIVENESS: Are the values detailed and evocative enough for image generation?
+3. VALIDITY: Is it valid JSON with proper formatting?
+
+Respond with a JSON object containing:
+{
+  "is_satisfactory": true/false,
+  "feedback": "Your detailed feedback here."
+}
+
+Be strict about schema compliance but constructive about content quality.`;
+
 async function generatorNode(state: typeof AgentState.State): Promise<Partial<typeof AgentState.State>> {
   const attemptCount = state.attempt_count + 1;
+  const isMidjourney = state.mode === "midjourney";
+  const systemPrompt = isMidjourney ? midjourneySystemPrompt : standardSystemPrompt;
   
-  let userMessage = `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"`;
+  let userMessage = isMidjourney
+    ? `Transform this image idea into an ImagePromptSchema:\n\n"${state.input_text}"`
+    : `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"`;
   
   if (state.critique_feedback && state.current_structure) {
-    userMessage = `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the dictionary based on this feedback.`;
+    userMessage = isMidjourney
+      ? `Transform this image idea into an ImagePromptSchema:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the structure based on this feedback.`
+      : `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the dictionary based on this feedback.`;
   }
   
   const response = await model.invoke([
-    { role: "system", content: generatorSystemPrompt },
+    { role: "system", content: systemPrompt },
     { role: "user", content: userMessage },
   ]);
   
@@ -130,10 +192,15 @@ async function generatorNode(state: typeof AgentState.State): Promise<Partial<ty
 }
 
 async function criticNode(state: typeof AgentState.State): Promise<Partial<typeof AgentState.State>> {
-  const userMessage = `Original prompt: "${state.input_text}"\n\nGenerated dictionary:\n${state.current_structure}\n\nEvaluate this dictionary and provide your assessment.`;
+  const isMidjourney = state.mode === "midjourney";
+  const systemPrompt = isMidjourney ? midjourneyCriticSystemPrompt : criticSystemPrompt;
+  
+  const userMessage = isMidjourney
+    ? `Original image idea: "${state.input_text}"\n\nGenerated ImagePromptSchema:\n${state.current_structure}\n\nEvaluate this structure for schema compliance and quality.`
+    : `Original prompt: "${state.input_text}"\n\nGenerated dictionary:\n${state.current_structure}\n\nEvaluate this dictionary and provide your assessment.`;
   
   const response = await model.invoke([
-    { role: "system", content: criticSystemPrompt },
+    { role: "system", content: systemPrompt },
     { role: "user", content: userMessage },
   ]);
   
@@ -196,14 +263,18 @@ export async function registerRoutes(
 ): Promise<Server> {
   app.post("/api/convert", async (req, res) => {
     try {
-      const { prompt } = req.body;
+      const { prompt, mode = "standard" } = req.body;
       
       if (!prompt || typeof prompt !== "string") {
         return res.status(400).json({ error: "Prompt is required" });
       }
 
+      const validModes = ["standard", "midjourney"];
+      const selectedMode = validModes.includes(mode) ? mode : "standard";
+
       const result = await compiledGraph.invoke({
         input_text: prompt,
+        mode: selectedMode,
       });
 
       let structured: Record<string, unknown>;
@@ -216,6 +287,7 @@ export async function registerRoutes(
 
       res.json({
         structured,
+        mode: selectedMode,
         debug: {
           total_attempts: result.attempt_count,
           is_satisfactory: result.is_satisfactory,
