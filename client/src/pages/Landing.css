@@ -1,17 +1,14 @@
 @keyframes greenShuffle {
-  0% { color: #00FF00; }
-  10% { color: #32CD32; }
-  20% { color: #228B22; }
-  30% { color: #006400; }
-  40% { color: #90EE90; }
-  50% { color: #00FA9A; }
-  60% { color: #3CB371; }
-  70% { color: #2E8B57; }
-  80% { color: #7CFC00; }
-  90% { color: #ADFF2F; }
-  100% { color: #00FF00; }
+  0% { color: #4a7c59; }
+  14% { color: #5f9e7e; }
+  28% { color: #2d5a3d; }
+  42% { color: #6b8f71; }
+  56% { color: #3d6b4f; }
+  70% { color: #7a9f85; }
+  84% { color: #4e7a5c; }
+  100% { color: #4a7c59; }
 }
 
 .green-shuffle:hover {
-  animation: greenShuffle 1s infinite;
+  animation: greenShuffle 1.5s infinite;
 }
