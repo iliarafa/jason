@@ -17,6 +17,10 @@ Preferred communication style: Simple, everyday language.
 - **Styling**: Tailwind CSS with shadcn/ui component library
 - **Build Tool**: Vite with hot module replacement
 - **Design Pattern**: Component-based architecture with page components in `client/src/pages/` and reusable UI in `client/src/components/`
+- **Theme**: Premium deep dark mode with emerald accent (#0a0a0a background, #111 cards, emerald primary)
+- **Typography**: Inter for UI text, JetBrains Mono for code
+- **Syntax Highlighting**: react-syntax-highlighter with vscDarkPlus theme for JSON output
+- **Animations**: framer-motion for debug panel transitions
 
 ### Backend Architecture
 - **Runtime**: Node.js with Express
