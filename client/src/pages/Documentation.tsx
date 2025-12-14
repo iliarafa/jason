@@ -58,24 +58,24 @@ export default function Documentation() {
             <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
               <div className="space-y-6">
                 <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm bg-[#ffffff] text-[#7be382]">1</div>
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm bg-[#7be382] text-white">1</div>
                   <div>
-                    <h3 className="font-medium mb-1">Input Chaos</h3>
-                    <p className="text-gray-600 dark:text-muted-foreground">You speak natural language.</p>
+                    <h3 className="font-semibold mb-1">Natural Language Input</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">Users provide unstructured queries in natural language.</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm text-[#7be382] bg-[#ffffff]">2</div>
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm bg-[#7be382] text-white">2</div>
                   <div>
-                    <h3 className="font-medium mb-1">Translation Layer</h3>
-                    <p className="text-gray-600 dark:text-muted-foreground">Our engine identifies intent and forces a strict schema structure.</p>
+                    <h3 className="font-semibold mb-1">Intent Detection and Schema Enforcement</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">The engine parses the input to detect user intent and applies a rigorous schema to impose structured formatting.</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm text-[#7be382] bg-[#ffffff]">3</div>
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm bg-[#7be382] text-white">3</div>
                   <div>
-                    <h3 className="font-medium mb-1">Machine Order</h3>
-                    <p className="text-gray-600 dark:text-muted-foreground">You receive a validated JSON object ready for code execution.</p>
+                    <h3 className="font-semibold mb-1">Validated JSON Output</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">Users receive a schema-compliant JSON object, validated for integrity and ready for programmatic execution or integration.</p>
                   </div>
                 </div>
               </div>
