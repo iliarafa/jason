@@ -1,13 +1,12 @@
 import { Link } from "wouter";
-import { ArrowLeft, Sparkles, Database, Palette, CheckCircle, Globe, Braces } from "lucide-react";
+import { ArrowLeft, Sparkles, AlertTriangle, Workflow, Layers, Braces, Database, Palette, CheckCircle, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export default function Documentation() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-background">
       <Header />
       <main className="flex-1 py-12">
         <div className="max-w-4xl mx-auto px-6">
@@ -20,141 +19,135 @@ export default function Documentation() {
             </Link>
           </div>
 
-          <div className="text-center mb-24">
-            <h1 className="text-5xl font-bold tracking-tight mb-4" data-testid="text-page-title">
+          <div className="text-center mb-16">
+            <h1 className="text-4xl font-bold tracking-tight mb-3" data-testid="text-page-title">
               Speak JSON
             </h1>
-            <p className="text-xl font-medium text-foreground/80 mb-6" data-testid="text-subtitle">
+            <p className="text-gray-600 dark:text-muted-foreground text-lg" data-testid="text-subtitle">
               The Bridge Between Human Chaos and Machine Order.
-            </p>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto" data-testid="text-intro">
-              Human language is ambiguous. Software is deterministic. Speak JSON acts as the translation layer between the two. We don't just translate languages; we translate <em>formats</em>—turning vague natural language into strict, executable JSON payloads for developers and creators.
             </p>
           </div>
 
-          <section className="mb-24">
-            <h2 className="text-2xl font-semibold mb-8 text-center">
-              Why Structure Matters
-            </h2>
-            <div className="max-w-2xl mx-auto">
-              <p className="text-lg text-muted-foreground text-center leading-relaxed" data-testid="text-problem">
+          <section className="mb-12">
+            <div className="flex items-center gap-2 mb-4">
+              <AlertTriangle className="w-5 h-5 text-[#7be382]" />
+              <h2 className="text-xl font-semibold">Why Structure Matters</h2>
+            </div>
+            <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
+              <p className="text-gray-600 dark:text-muted-foreground leading-relaxed" data-testid="text-problem">
                 If you are building AI apps, 'chatty' answers are bugs. A paragraph of text cannot be piped into an API, a CRM, or a database. You need zero-ambiguity data. Speak JSON forces Large Language Models to abandon the 'waffle' and output validated schemas every time.
               </p>
             </div>
           </section>
 
-          <section className="mb-24">
-            <h2 className="text-2xl font-semibold mb-8 text-center">
-              How It Works
-            </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="p-6 h-full border-border/50 shadow-lg shadow-foreground/5">
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <Database className="w-5 h-5 text-primary" />
-                  </div>
-                  <h3 className="text-lg font-semibold">Mode A: Data (For Developers)</h3>
-                </div>
-                <div className="space-y-4">
+          <section className="mb-12">
+            <div className="flex items-center gap-2 mb-4">
+              <Workflow className="w-5 h-5 text-[#7be382]" />
+              <h2 className="text-xl font-semibold">The Workflow</h2>
+            </div>
+            <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
+              <div className="space-y-6">
+                <div className="flex gap-4">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#7be382] text-white flex items-center justify-center font-semibold text-sm">1</div>
                   <div>
-                    <span className="font-medium">Goal:</span>
-                    <span className="text-muted-foreground ml-2">Turn messy text into API-ready code.</span>
-                  </div>
-                  <div>
-                    <span className="font-medium">Use Case:</span>
-                    <span className="text-muted-foreground ml-2">Cleaning form data, automating CRM entries, parsing emails.</span>
-                  </div>
-                  <div className="pt-3">
-                    <p className="text-sm font-medium mb-2">Example Input:</p>
-                    <div className="bg-muted p-3 rounded-md">
-                      <p className="italic text-sm">"Ticket for a crash in auth, high priority, assign to Sarah."</p>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium mb-2">Example Output:</p>
-                    <div className="bg-muted p-3 rounded-md font-mono text-sm overflow-x-auto">
-                      <pre>{`{"module": "auth", "priority": "high", "assignee": "Sarah"}`}</pre>
-                    </div>
+                    <h3 className="font-medium mb-1">Input Chaos</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">You speak natural language—messy, vague, or complex.</p>
                   </div>
                 </div>
-              </Card>
-              <Card className="p-6 h-full border-border/50 shadow-lg shadow-foreground/5">
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <Palette className="w-5 h-5 text-primary" />
-                  </div>
-                  <h3 className="text-lg font-semibold">Mode B: Creative (For Artists)</h3>
-                </div>
-                <div className="space-y-4">
+                <div className="flex gap-4">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#7be382] text-white flex items-center justify-center font-semibold text-sm">2</div>
                   <div>
-                    <span className="font-medium">Goal:</span>
-                    <span className="text-muted-foreground ml-2">Turn simple ideas into professional prompt engineering.</span>
-                  </div>
-                  <div>
-                    <span className="font-medium">Use Case:</span>
-                    <span className="text-muted-foreground ml-2">Midjourney, Stable Diffusion, DALL-E 3.</span>
-                  </div>
-                  <div className="pt-3">
-                    <p className="text-sm font-medium mb-2">Example Input:</p>
-                    <div className="bg-muted p-3 rounded-md">
-                      <p className="italic text-sm">"Cyberpunk city made of crystal."</p>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium mb-2">Example Output:</p>
-                    <div className="bg-muted p-3 rounded-md font-mono text-sm overflow-x-auto">
-                      <pre>{`{"subject": "Futuristic metropolis", "lighting": "Neon", "style": ["Cyberpunk", "Isometric"]}`}</pre>
-                    </div>
+                    <h3 className="font-medium mb-1">Translation Layer</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">Our engine identifies intent and forces a strict schema structure.</p>
                   </div>
                 </div>
-              </Card>
+                <div className="flex gap-4">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#7be382] text-white flex items-center justify-center font-semibold text-sm">3</div>
+                  <div>
+                    <h3 className="font-medium mb-1">Machine Order</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">You receive a validated JSON object ready for code execution.</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
 
-          <section className="mb-24">
-            <h2 className="text-2xl font-semibold mb-8 text-center">
-              Capabilities
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="p-6 text-center border-border/50 shadow-lg shadow-foreground/5">
-                <div className="flex justify-center mb-4">
-                  <div className="p-3 rounded-full bg-primary/10">
-                    <CheckCircle className="w-6 h-6 text-primary" />
-                  </div>
+          <section className="mb-12">
+            <div className="flex items-center gap-2 mb-4">
+              <Layers className="w-5 h-5 text-[#7be382]" />
+              <h2 className="text-xl font-semibold">Two Powerful Modes</h2>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <Database className="w-5 h-5 text-[#7be382]" />
+                  <h3 className="font-semibold">Mode A: For Developers</h3>
                 </div>
-                <h3 className="font-semibold mb-2">Strict Schema Validation</h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-gray-600 dark:text-muted-foreground mb-4">
+                  Turn messy text into API-ready code for CRMs and automation.
+                </p>
+                <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-sm overflow-x-auto">
+                  <pre>{`{"ticket": "bug", "priority": "high"}`}</pre>
+                </div>
+              </div>
+              <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <Palette className="w-5 h-5 text-[#7be382]" />
+                  <h3 className="font-semibold">Mode B: For Artists</h3>
+                </div>
+                <p className="text-gray-600 dark:text-muted-foreground mb-4">
+                  Turn ideas into professional prompt engineering (Midjourney/DALL-E).
+                </p>
+                <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-sm overflow-x-auto">
+                  <pre>{`{"subject": "Cyberpunk city", "lighting": "Neon"}`}</pre>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="mb-16">
+            <div className="flex items-center gap-2 mb-4">
+              <Braces className="w-5 h-5 text-[#7be382]" />
+              <h2 className="text-xl font-semibold">Capabilities</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-white dark:bg-card rounded-xl shadow-sm p-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <CheckCircle className="w-4 h-4 text-[#7be382]" />
+                  <h3 className="font-medium">Strict Schema</h3>
+                </div>
+                <p className="text-sm text-gray-600 dark:text-muted-foreground">
                   Ensures integers are integers, not strings.
                 </p>
-              </Card>
-              <Card className="p-6 text-center border-border/50 shadow-lg shadow-foreground/5">
-                <div className="flex justify-center mb-4">
-                  <div className="p-3 rounded-full bg-primary/10">
-                    <Braces className="w-6 h-6 text-primary" />
-                  </div>
+              </div>
+              <div className="bg-white dark:bg-card rounded-xl shadow-sm p-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <Braces className="w-4 h-4 text-[#7be382]" />
+                  <h3 className="font-medium">Nested Logic</h3>
                 </div>
-                <h3 className="font-semibold mb-2">Nested Logic</h3>
-                <p className="text-sm text-muted-foreground">
-                  Handles complex lists and sub-objects (e.g., "A list of orders, each with a list of items").
+                <p className="text-sm text-gray-600 dark:text-muted-foreground">
+                  Handles complex lists and sub-objects.
                 </p>
-              </Card>
-              <Card className="p-6 text-center border-border/50 shadow-lg shadow-foreground/5">
-                <div className="flex justify-center mb-4">
-                  <div className="p-3 rounded-full bg-primary/10">
-                    <Globe className="w-6 h-6 text-primary" />
-                  </div>
+              </div>
+              <div className="bg-white dark:bg-card rounded-xl shadow-sm p-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <Globe className="w-4 h-4 text-[#7be382]" />
+                  <h3 className="font-medium">Universal Translator</h3>
                 </div>
-                <h3 className="font-semibold mb-2">Universal Translator</h3>
-                <p className="text-sm text-muted-foreground">
-                  Speak in English, French, or Broken Text - Get Standardized JSON.
+                <p className="text-sm text-gray-600 dark:text-muted-foreground">
+                  Works with broken English or any language.
                 </p>
-              </Card>
+              </div>
             </div>
           </section>
 
-          <div className="text-center mt-20">
+          <div className="text-center">
             <Link href="/">
-              <Button size="lg" className="px-8 py-6 text-lg gap-2" data-testid="button-start-structuring">
+              <Button 
+                size="lg" 
+                className="px-10 py-6 text-lg gap-2 bg-[#7be382] hover:bg-[#6bd372] text-white" 
+                data-testid="button-start-structuring"
+              >
                 <Sparkles className="w-5 h-5" />
                 Start Structuring Now
               </Button>

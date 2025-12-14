@@ -1,0 +1,43 @@
+I want to redesign the Documentation page to match the specific "Card Stack" layout from the "Prompt to Dict" design, but using our new "Speak JSON" content.
+
+Please implement the following structure in `Docs.tsx`. Use a light gray background (`bg-gray-50`) and use white cards (`bg-white rounded-xl shadow-sm p-6`) for the content sections.
+
+### 1. HEADER
+* **Title:** Speak JSON
+* **Subtitle:** "The Bridge Between Human Chaos and Machine Order." (Text-gray-600, centered).
+
+### 2. SECTION: THE PROBLEM (Matches old "Purpose" card)
+* **Header:** Green Icon + "Why Structure Matters"
+* **Card Content:** A single white card containing this text:
+    "If you are building AI apps, 'chatty' answers are bugs. A paragraph of text cannot be piped into an API, a CRM, or a database. You need zero-ambiguity data. Speak JSON forces Large Language Models to abandon the 'waffle' and output validated schemas every time."
+
+### 3. SECTION: THE PROCESS (Matches old "How It Works" numbered list)
+* **Header:** Green Icon + "The Workflow"
+* **Card Content:** A white card with a vertical list of 3 steps, using Green Circular Badges for numbers (1, 2, 3):
+    1.  **Input Chaos:** "You speak natural language—messy, vague, or complex."
+    2.  **Translation Layer:** "Our engine identifies intent and forces a strict schema structure."
+    3.  **Machine Order:** "You receive a validated JSON object ready for code execution."
+
+### 4. SECTION: THE TWO MODES (Matches old "Example Transformation" side-by-side layout)
+* **Header:** Green Icon + "Two Powerful Modes"
+* **Layout:** Two distinct white cards side-by-side (Input vs Output style, but for Modes).
+    * **Left Card (Data Mode):**
+        * **Title:** "Mode A: For Developers"
+        * **Description:** "Turn messy text into API-ready code for CRMs and automation."
+        * **Code Snippet (Gray Box):** `{"ticket": "bug", "priority": "high"}`
+    * **Right Card (Creative Mode):**
+        * **Title:** "Mode B: For Artists"
+        * **Description:** "Turn ideas into professional prompt engineering (Midjourney/DALL-E)."
+        * **Code Snippet (Gray Box):** `{"subject": "Cyberpunk city", "lighting": "Neon"}`
+
+### 5. SECTION: CAPABILITIES (Matches old "Use Cases" 3-column grid)
+* **Header:** Green Icon + "Capabilities"
+* **Layout:** Three smaller white cards in a row.
+    * **Card 1:** "Strict Schema" (Ensures integers are integers, not strings).
+    * **Card 2:** "Nested Logic" (Handles complex lists and sub-objects).
+    * **Card 3:** "Universal Translator" (Works with broken English or any language).
+
+### 6. FOOTER
+* **Action:** A wide, green "Start Structuring Now" button centered at the bottom.
+
+Use Tailwind CSS. Ensure the "Green" is our brand color `#7be382` (or similar).
