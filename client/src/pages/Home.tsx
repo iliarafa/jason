@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import PromptInput from "@/components/PromptInput";
 import CodeOutput from "@/components/CodeOutput";
+import PricingModal from "@/components/PricingModal";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,8 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState<LoadingPhase>("idle");
   const [mode, setMode] = useState<Mode>("standard");
+  const [showPricingModal, setShowPricingModal] = useState(false);
+  const [usageLimitMessage, setUsageLimitMessage] = useState<string | undefined>();
 
   useEffect(() => {
     if (!isLoading) {
@@ -54,6 +57,14 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt, mode }),
       });
+      
+      if (response.status === 402) {
+        const data = await response.json();
+        setUsageLimitMessage(data.message || "You've used your 2 free generations. Upgrade to continue.");
+        setShowPricingModal(true);
+        setIsLoading(false);
+        return;
+      }
       
       if (!response.ok) {
         throw new Error("Failed to convert prompt");
@@ -139,6 +150,13 @@ export default function Home() {
           </div>
         </div>
       </main>
+      
+      <PricingModal 
+        open={showPricingModal} 
+        onOpenChange={setShowPricingModal}
+        message={usageLimitMessage}
+        showTrigger={false}
+      />
     </div>
   );
 }

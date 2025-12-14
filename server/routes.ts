@@ -4,6 +4,9 @@ import { storage } from "./storage";
 import { StateGraph, START, Annotation } from "@langchain/langgraph";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { ChatAnthropic } from "@langchain/anthropic";
+import requestIp from "request-ip";
+
+const FREE_USAGE_LIMIT = 2;
 
 const model = new ChatAnthropic({
   model: "claude-sonnet-4-5",
@@ -264,6 +267,18 @@ export async function registerRoutes(
 ): Promise<Server> {
   app.post("/api/convert", async (req, res) => {
     try {
+      const clientIp = requestIp.getClientIp(req) || "unknown";
+      
+      const usage = await storage.getGuestUsage(clientIp);
+      const currentCount = usage?.count || 0;
+      
+      if (currentCount >= FREE_USAGE_LIMIT) {
+        return res.status(402).json({ 
+          error: "usage_limit_reached", 
+          message: "You've used your 2 free generations. Upgrade to continue." 
+        });
+      }
+
       const { prompt, mode = "standard" } = req.body;
       
       if (!prompt || typeof prompt !== "string") {
@@ -285,6 +300,8 @@ export async function registerRoutes(
         console.error("Failed to parse final structure:", result.current_structure);
         throw new Error("Invalid JSON output");
       }
+
+      await storage.incrementGuestUsage(clientIp);
 
       res.json({
         structured,
