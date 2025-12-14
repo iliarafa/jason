@@ -1,6 +1,6 @@
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Loader2, Sparkles, X } from "lucide-react";
+import { Loader2, Zap, X } from "lucide-react";
 
 interface PromptInputProps {
   value: string;
@@ -13,22 +13,36 @@ export default function PromptInput({ value, onChange, onConvert, isLoading }: P
   const characterCount = value.length;
   const maxCharacters = 2000;
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      if (!isLoading && value.trim()) {
+        onConvert();
+      }
+    }
+  };
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <h2 className="text-lg font-medium">Your Prompt</h2>
-        <span className="text-sm text-muted-foreground">
-          {characterCount} / {maxCharacters}
+    <div className="flex flex-col h-full gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Input</h2>
+        <span className="text-xs text-muted-foreground font-mono">
+          {characterCount}/{maxCharacters}
         </span>
       </div>
-      <Textarea
-        placeholder="Enter your natural language prompt here... For example: 'I want a function that takes a list of numbers and returns the sum of all even numbers'"
-        className="min-h-64 font-mono text-sm resize-none"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        maxLength={maxCharacters}
-        data-testid="input-prompt"
-      />
+      <div className="relative flex-1">
+        <Textarea
+          placeholder="Describe what you want to structure...
+
+Example: I need a user profile with name, email, preferences for theme and notifications, and a list of recent orders with product name, quantity, and price."
+          className="h-full min-h-[200px] resize-none font-mono text-sm bg-card border-border/50 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all duration-200"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          maxLength={maxCharacters}
+          data-testid="input-prompt"
+        />
+      </div>
       <div className="flex items-center gap-3 flex-wrap">
         <Button
           onClick={onConvert}
@@ -39,26 +53,28 @@ export default function PromptInput({ value, onChange, onConvert, isLoading }: P
           {isLoading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Converting...
+              Processing...
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4" />
-              Convert to Dictionary
+              <Zap className="w-4 h-4" />
+              Generate Structure
             </>
           )}
         </Button>
-        {value && (
+        {value && !isLoading && (
           <Button
-            variant="outline"
+            variant="ghost"
             onClick={() => onChange("")}
-            className="gap-2"
+            size="icon"
             data-testid="button-clear"
           >
             <X className="w-4 h-4" />
-            Clear
           </Button>
         )}
+        <span className="text-xs text-muted-foreground ml-auto hidden sm:block">
+          Press Cmd+Enter to generate
+        </span>
       </div>
     </div>
   );

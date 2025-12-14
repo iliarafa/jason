@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import PromptInput from "@/components/PromptInput";
 import CodeOutput from "@/components/CodeOutput";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Terminal } from "lucide-react";
 
 interface DebugInfo {
   total_attempts: number;
@@ -12,12 +12,31 @@ interface DebugInfo {
   attempts: Array<{ attempt: number; output: string; feedback: string }>;
 }
 
+type LoadingPhase = "idle" | "drafting" | "critiquing" | "refining" | "complete";
+
 export default function Home() {
   const [prompt, setPrompt] = useState("");
   const [output, setOutput] = useState<string | null>(null);
   const [debugInfo, setDebugInfo] = useState<DebugInfo | null>(null);
   const [debugMode, setDebugMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingPhase, setLoadingPhase] = useState<LoadingPhase>("idle");
+
+  useEffect(() => {
+    if (!isLoading) {
+      setLoadingPhase("idle");
+      return;
+    }
+
+    setLoadingPhase("drafting");
+    const timer1 = setTimeout(() => setLoadingPhase("critiquing"), 1500);
+    const timer2 = setTimeout(() => setLoadingPhase("refining"), 3000);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+    };
+  }, [isLoading]);
 
   const handleConvert = async () => {
     if (!prompt.trim()) return;
@@ -38,8 +57,9 @@ export default function Home() {
       }
       
       const data = await response.json();
-      setOutput(JSON.stringify(data.structured, null, 4));
+      setOutput(JSON.stringify(data.structured, null, 2));
       setDebugInfo(data.debug);
+      setLoadingPhase("complete");
     } catch (error) {
       console.error("Conversion error:", error);
       setOutput("Error: Failed to convert prompt. Please try again.");
@@ -48,46 +68,54 @@ export default function Home() {
     setIsLoading(false);
   };
 
-
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main className="flex-1 py-8">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="mb-8 flex items-center justify-between gap-4 flex-wrap">
-            <p className="text-muted-foreground flex-1">
-              Transform casual prompts into structured dictionaries with nested objects, lists, and any keys needed to capture your intent clearly and consistently.
-            </p>
-            <div className="flex items-center gap-2">
-              <Switch
-                id="debug-mode"
-                checked={debugMode}
-                onCheckedChange={setDebugMode}
-                data-testid="switch-debug-mode"
-              />
-              <Label htmlFor="debug-mode" className="text-sm cursor-pointer">
-                Debug Mode
-              </Label>
+      <main className="flex-1 flex flex-col">
+        <div className="border-b border-border/50 bg-card/30">
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <p className="text-muted-foreground text-sm max-w-2xl">
+                Transform natural language prompts into structured Python dictionaries with nested objects, lists, and dynamic keys.
+              </p>
+              <div className="flex items-center gap-3 bg-muted/50 rounded-full px-4 py-2">
+                <Terminal className="w-4 h-4 text-muted-foreground" />
+                <Label htmlFor="debug-mode" className="text-sm cursor-pointer text-muted-foreground">
+                  Show Internals
+                </Label>
+                <Switch
+                  id="debug-mode"
+                  checked={debugMode}
+                  onCheckedChange={setDebugMode}
+                  data-testid="switch-debug-mode"
+                />
+              </div>
             </div>
           </div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <PromptInput
-              value={prompt}
-              onChange={setPrompt}
-              onConvert={handleConvert}
-              isLoading={isLoading}
-            />
-            <CodeOutput 
-              code={output} 
-              isLoading={isLoading} 
-              debugMode={debugMode}
-              debugInfo={debugInfo}
-            />
+        </div>
+        
+        <div className="flex-1 max-w-7xl w-full mx-auto px-6 py-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
+            <div className="flex flex-col min-h-[500px] lg:min-h-0 lg:h-[calc(100vh-220px)]">
+              <PromptInput
+                value={prompt}
+                onChange={setPrompt}
+                onConvert={handleConvert}
+                isLoading={isLoading}
+              />
+            </div>
+            <div className="flex flex-col min-h-[500px] lg:min-h-0 lg:h-[calc(100vh-220px)]">
+              <CodeOutput 
+                code={output} 
+                isLoading={isLoading}
+                loadingPhase={loadingPhase}
+                debugMode={debugMode}
+                debugInfo={debugInfo}
+              />
+            </div>
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

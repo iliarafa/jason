@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { Check, Copy, Code2, ChevronDown, ChevronRight } from "lucide-react";
+import { Check, Copy, Code2, ChevronDown, ChevronRight, Terminal, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
+import { motion, AnimatePresence } from "framer-motion";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 interface DebugInfo {
   total_attempts: number;
@@ -9,14 +11,41 @@ interface DebugInfo {
   attempts: Array<{ attempt: number; output: string; feedback: string }>;
 }
 
+type LoadingPhase = "idle" | "drafting" | "critiquing" | "refining" | "complete";
+
 interface CodeOutputProps {
   code: string | null;
   isLoading?: boolean;
+  loadingPhase?: LoadingPhase;
   debugMode?: boolean;
   debugInfo?: DebugInfo | null;
 }
 
-export default function CodeOutput({ code, isLoading, debugMode, debugInfo }: CodeOutputProps) {
+const phaseMessages: Record<LoadingPhase, string> = {
+  idle: "",
+  drafting: "Drafting structure...",
+  critiquing: "Critiquing output...",
+  refining: "Refining result...",
+  complete: "Complete",
+};
+
+const customStyle = {
+  ...vscDarkPlus,
+  'pre[class*="language-"]': {
+    ...vscDarkPlus['pre[class*="language-"]'],
+    background: "transparent",
+    margin: 0,
+    padding: 0,
+    fontSize: "13px",
+    lineHeight: "1.6",
+  },
+  'code[class*="language-"]': {
+    ...vscDarkPlus['code[class*="language-"]'],
+    background: "transparent",
+  },
+};
+
+export default function CodeOutput({ code, isLoading, loadingPhase = "idle", debugMode, debugInfo }: CodeOutputProps) {
   const [copied, setCopied] = useState(false);
   const [expandedAttempts, setExpandedAttempts] = useState<Set<number>>(new Set());
 
@@ -39,114 +68,177 @@ export default function CodeOutput({ code, isLoading, debugMode, debugInfo }: Co
     });
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-4">
-        <h2 className="text-lg font-medium">Structured Dictionary</h2>
-        <div className="bg-muted rounded-md p-6 min-h-64 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3 text-muted-foreground">
-            <div className="w-8 h-8 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm">Converting your prompt...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!code) {
-    return (
-      <div className="flex flex-col gap-4">
-        <h2 className="text-lg font-medium">Structured Dictionary</h2>
-        <div className="bg-muted rounded-md p-6 min-h-64 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3 text-muted-foreground">
-            <Code2 className="w-12 h-12 opacity-50" />
-            <p className="text-sm text-center">Your structured Python dictionary will appear here</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <h2 className="text-lg font-medium">Structured Dictionary</h2>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={handleCopy}
-          className="gap-2"
-          data-testid="button-copy"
-        >
-          {copied ? (
-            <>
-              <Check className="w-4 h-4" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy className="w-4 h-4" />
-              Copy
-            </>
-          )}
-        </Button>
-      </div>
-      <div className="bg-muted rounded-md p-4 min-h-64 overflow-auto">
-        <pre className="text-sm font-mono whitespace-pre-wrap" data-testid="text-output">
-          {code}
-        </pre>
+    <div className="flex flex-col h-full gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Output</h2>
+        {code && !isLoading && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={handleCopy}
+            className="gap-2 h-7 text-xs"
+            data-testid="button-copy"
+          >
+            {copied ? (
+              <>
+                <Check className="w-3 h-3" />
+                Copied
+              </>
+            ) : (
+              <>
+                <Copy className="w-3 h-3" />
+                Copy
+              </>
+            )}
+          </Button>
+        )}
       </div>
 
-      {debugMode && debugInfo && (
-        <div className="flex flex-col gap-4 mt-4">
-          <h3 className="text-md font-medium text-muted-foreground">Self-Correction Process</h3>
-          
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <span data-testid="text-total-attempts">
-              Total attempts: {debugInfo.total_attempts}
-            </span>
-            <span data-testid="text-satisfactory-status">
-              Status: {debugInfo.is_satisfactory ? "Satisfactory" : "Max retries reached"}
-            </span>
+      <div className="flex-1 bg-card rounded-md border border-border/50 overflow-hidden flex flex-col">
+        {isLoading ? (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col items-center gap-4"
+            >
+              <div className="relative">
+                <div className="w-12 h-12 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+              </div>
+              <motion.p
+                key={loadingPhase}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-sm text-muted-foreground font-mono"
+              >
+                {phaseMessages[loadingPhase]}
+              </motion.p>
+            </motion.div>
           </div>
+        ) : !code ? (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="flex flex-col items-center gap-3 text-muted-foreground">
+              <Code2 className="w-10 h-10 opacity-30" />
+              <p className="text-sm text-center opacity-60">
+                Your structured dictionary will appear here
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 overflow-auto p-4">
+            <SyntaxHighlighter
+              language="json"
+              style={customStyle}
+              customStyle={{ background: "transparent", margin: 0, padding: 0 }}
+              data-testid="text-output"
+            >
+              {code}
+            </SyntaxHighlighter>
+          </div>
+        )}
+      </div>
 
-          <div className="flex flex-col gap-2">
-            {debugInfo.attempts.map((attempt) => (
-              <Card key={attempt.attempt} className="p-3">
-                <button
-                  onClick={() => toggleAttempt(attempt.attempt)}
-                  className="w-full flex items-center gap-2 text-left hover-elevate active-elevate-2 rounded-md p-1 -m-1"
-                  data-testid={`button-toggle-attempt-${attempt.attempt}`}
-                >
-                  {expandedAttempts.has(attempt.attempt) ? (
-                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
-                  ) : (
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  )}
-                  <span className="font-medium text-sm">Attempt {attempt.attempt}</span>
-                </button>
-                
-                {expandedAttempts.has(attempt.attempt) && (
-                  <div className="mt-3 flex flex-col gap-3">
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Critic Feedback:</p>
-                      <p className="text-sm bg-muted rounded-md p-2" data-testid={`text-feedback-${attempt.attempt}`}>
-                        {attempt.feedback}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Generated Output:</p>
-                      <pre className="text-xs font-mono bg-muted rounded-md p-2 overflow-auto max-h-48" data-testid={`text-attempt-output-${attempt.attempt}`}>
-                        {attempt.output}
-                      </pre>
-                    </div>
-                  </div>
-                )}
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {debugMode && debugInfo && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="bg-card rounded-md border border-border/50 overflow-hidden">
+              <div className="flex items-center gap-3 px-4 py-3 border-b border-border/50 bg-muted/30">
+                <Terminal className="w-4 h-4 text-primary" />
+                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Self-Correction Log
+                </span>
+                <div className="ml-auto flex items-center gap-3 text-xs">
+                  <span className="text-muted-foreground font-mono" data-testid="text-total-attempts">
+                    Attempts: {debugInfo.total_attempts}
+                  </span>
+                  <span
+                    className={`flex items-center gap-1 ${debugInfo.is_satisfactory ? "text-primary" : "text-yellow-500"}`}
+                    data-testid="text-satisfactory-status"
+                  >
+                    {debugInfo.is_satisfactory ? (
+                      <><CheckCircle2 className="w-3 h-3" /> Satisfactory</>
+                    ) : (
+                      <><AlertCircle className="w-3 h-3" /> Max retries</>
+                    )}
+                  </span>
+                </div>
+              </div>
+
+              <div className="max-h-64 overflow-auto">
+                {debugInfo.attempts.map((attempt, index) => (
+                  <motion.div
+                    key={attempt.attempt}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="border-b border-border/30 last:border-0"
+                  >
+                    <button
+                      onClick={() => toggleAttempt(attempt.attempt)}
+                      className="w-full flex items-center gap-2 px-4 py-2 text-left hover-elevate active-elevate-2"
+                      data-testid={`button-toggle-attempt-${attempt.attempt}`}
+                    >
+                      {expandedAttempts.has(attempt.attempt) ? (
+                        <ChevronDown className="w-3 h-3 text-muted-foreground" />
+                      ) : (
+                        <ChevronRight className="w-3 h-3 text-muted-foreground" />
+                      )}
+                      <span className="text-xs font-mono text-primary">
+                        [{String(attempt.attempt).padStart(2, "0")}]
+                      </span>
+                      <span className="text-xs text-muted-foreground truncate">
+                        {attempt.feedback.slice(0, 60)}...
+                      </span>
+                    </button>
+
+                    <AnimatePresence>
+                      {expandedAttempts.has(attempt.attempt) && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-4 pb-3 space-y-3">
+                            <div>
+                              <p className="text-xs text-primary/70 mb-1 font-mono">// Critic Feedback</p>
+                              <p
+                                className="text-xs text-foreground/80 font-mono leading-relaxed bg-muted/50 rounded p-2"
+                                data-testid={`text-feedback-${attempt.attempt}`}
+                              >
+                                {attempt.feedback}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-primary/70 mb-1 font-mono">// Generated Output</p>
+                              <div className="bg-muted/50 rounded p-2 overflow-auto max-h-32">
+                                <SyntaxHighlighter
+                                  language="json"
+                                  style={customStyle}
+                                  customStyle={{ background: "transparent", margin: 0, padding: 0, fontSize: "11px" }}
+                                  data-testid={`text-attempt-output-${attempt.attempt}`}
+                                >
+                                  {attempt.output}
+                                </SyntaxHighlighter>
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
