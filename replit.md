@@ -30,11 +30,12 @@ Preferred communication style: Simple, everyday language.
 - **Build Process**: esbuild for server bundling, Vite for client
 
 ### AI Integration
-- **Provider**: Anthropic Claude (claude-sonnet-4-5 model)
+- **Provider**: OpenAI GPT-4o-mini (via Replit AI Integrations)
 - **Pattern**: LangGraph StateGraph with self-correcting reflexion loop
 - **Architecture**: Generator node creates JSON, Critic node validates and provides feedback
+- **JSON Mode**: Uses `response_format: { type: "json_object" }` for guaranteed valid JSON output
 - **Max Retries**: 3 attempts before returning best result
-- **Configuration**: Environment variables for API key and base URL (`AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`)
+- **Configuration**: Environment variables for API key and base URL (`AI_INTEGRATIONS_OPENAI_API_KEY`, `AI_INTEGRATIONS_OPENAI_BASE_URL`)
 
 ### LangGraph Implementation
 The backend uses LangGraph to implement a self-correcting agent:
@@ -80,16 +81,15 @@ shared/           # Shared types and schemas
 ## External Dependencies
 
 ### AI Services
-- **Anthropic Claude API**: Primary AI provider for prompt conversion. Requires `AI_INTEGRATIONS_ANTHROPIC_API_KEY` and `AI_INTEGRATIONS_ANTHROPIC_BASE_URL` environment variables.
+- **OpenAI API**: Primary AI provider for prompt conversion using GPT-4o-mini model. Uses Replit AI Integrations (no API key required, billed to Replit credits). Environment variables: `AI_INTEGRATIONS_OPENAI_API_KEY`, `AI_INTEGRATIONS_OPENAI_BASE_URL`.
 
 ### Database
 - **PostgreSQL**: Configured via `DATABASE_URL` environment variable. Drizzle ORM handles schema migrations.
 
 ### Key NPM Packages
 - `@langchain/langgraph`: LangGraph for stateful agent workflows
-- `@langchain/anthropic`: LangChain Anthropic integration
 - `@langchain/core`: Core LangChain utilities
-- `@anthropic-ai/sdk`: Anthropic API client (backup)
+- `openai`: OpenAI API client with JSON mode support
 - `drizzle-orm` / `drizzle-kit`: Database ORM and migration tooling
 - `@tanstack/react-query`: Async state management
 - `@radix-ui/*`: Headless UI primitives for shadcn/ui

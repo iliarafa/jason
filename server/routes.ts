@@ -3,16 +3,14 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { StateGraph, START, Annotation } from "@langchain/langgraph";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { ChatAnthropic } from "@langchain/anthropic";
+import OpenAI from "openai";
 import requestIp from "request-ip";
 
 const FREE_USAGE_LIMIT = 2;
 
-const model = new ChatAnthropic({
-  model: "claude-sonnet-4-5",
-  maxTokens: 1024,
-  anthropicApiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
-  anthropicApiUrl: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
 const AgentState = Annotation.Root({
@@ -88,7 +86,7 @@ Output:
   }
 }
 
-Analyze the prompt deeply. Extract all explicit and implicit information into a logical, hierarchical structure.`;
+Analyze the prompt deeply. Extract all explicit and implicit information into a logical, hierarchical structure. You must output valid JSON.`;
 
 const midjourneySystemPrompt = `You are an expert AI Art Curator. Transform the user's idea into a detailed, attribute-rich prompt structure suitable for high-end image generation.
 
@@ -118,7 +116,7 @@ Output:
   "composition": "Wide angle establishing shot, low perspective looking up at towering crystal skyscrapers"
 }
 
-Transform the user's simple idea into a rich, evocative image prompt structure.`;
+Transform the user's simple idea into a rich, evocative image prompt structure. You must output valid JSON.`;
 
 const criticSystemPrompt = `You are a quality assurance expert for structured dictionaries. Your job is to review JSON dictionaries created from natural language prompts and provide constructive feedback.
 
@@ -135,7 +133,7 @@ Respond with a JSON object containing:
   "feedback": "Your detailed feedback here. If satisfactory, explain why. If not, explain what's missing or could be improved."
 }
 
-Be constructive but not overly critical. A dictionary is satisfactory if it reasonably captures the prompt's intent, even if not perfect.`;
+Be constructive but not overly critical. A dictionary is satisfactory if it reasonably captures the prompt's intent, even if not perfect. You must output valid JSON.`;
 
 const midjourneyCriticSystemPrompt = `You are a quality assurance expert for AI image prompt structures. Your job is to review ImagePromptSchema dictionaries and ensure they follow the required format.
 
@@ -158,7 +156,7 @@ Respond with a JSON object containing:
   "feedback": "Your detailed feedback here."
 }
 
-Be strict about schema compliance but constructive about content quality.`;
+Be strict about schema compliance but constructive about content quality. You must output valid JSON.`;
 
 async function generatorNode(state: typeof AgentState.State): Promise<Partial<typeof AgentState.State>> {
   const attemptCount = state.attempt_count + 1;
@@ -175,19 +173,17 @@ async function generatorNode(state: typeof AgentState.State): Promise<Partial<ty
       : `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the dictionary based on this feedback.`;
   }
   
-  const response = await model.invoke([
-    { role: "system", content: systemPrompt },
-    { role: "user", content: userMessage },
-  ]);
+  const response = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userMessage },
+    ],
+    response_format: { type: "json_object" },
+    max_tokens: 1024,
+  });
   
-  let jsonText = String(response.content).trim();
-  
-  const jsonStart = jsonText.indexOf("{");
-  const jsonEnd = jsonText.lastIndexOf("}");
-  
-  if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd >= jsonStart) {
-    jsonText = jsonText.slice(jsonStart, jsonEnd + 1);
-  }
+  const jsonText = response.choices[0]?.message?.content?.trim() || "{}";
   
   return {
     current_structure: jsonText,
@@ -203,28 +199,28 @@ async function criticNode(state: typeof AgentState.State): Promise<Partial<typeo
     ? `Original image idea: "${state.input_text}"\n\nGenerated ImagePromptSchema:\n${state.current_structure}\n\nEvaluate this structure for schema compliance and quality.`
     : `Original prompt: "${state.input_text}"\n\nGenerated dictionary:\n${state.current_structure}\n\nEvaluate this dictionary and provide your assessment.`;
   
-  const response = await model.invoke([
-    { role: "system", content: systemPrompt },
-    { role: "user", content: userMessage },
-  ]);
+  const response = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userMessage },
+    ],
+    response_format: { type: "json_object" },
+    max_tokens: 1024,
+  });
   
-  let responseText = String(response.content).trim();
-  
-  const jsonStart = responseText.indexOf("{");
-  const jsonEnd = responseText.lastIndexOf("}");
+  const responseText = response.choices[0]?.message?.content?.trim() || "{}";
   
   let isSatisfactory = true;
   let feedback = "Satisfactory";
   
-  if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd >= jsonStart) {
-    try {
-      const critique = JSON.parse(responseText.slice(jsonStart, jsonEnd + 1));
-      isSatisfactory = critique.is_satisfactory === true;
-      feedback = critique.feedback || "No feedback provided";
-    } catch {
-      isSatisfactory = true;
-      feedback = "Could not parse critique, accepting result";
-    }
+  try {
+    const critique = JSON.parse(responseText);
+    isSatisfactory = critique.is_satisfactory === true;
+    feedback = critique.feedback || "No feedback provided";
+  } catch {
+    isSatisfactory = true;
+    feedback = "Could not parse critique, accepting result";
   }
   
   const newHistoryEntry = {
@@ -312,8 +308,22 @@ export async function registerRoutes(
           attempts: result.attempts_history,
         },
       });
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Convert error:", error);
+      
+      if (error instanceof OpenAI.APIError) {
+        if (error.status === 401) {
+          return res.status(500).json({ error: "API key configuration error" });
+        }
+        if (error.status === 429) {
+          return res.status(429).json({ error: "Rate limit exceeded. Please try again later." });
+        }
+        if (error.status === 400) {
+          return res.status(400).json({ error: "Invalid request to AI service" });
+        }
+        return res.status(500).json({ error: `AI service error: ${error.message}` });
+      }
+      
       res.status(500).json({ error: "Failed to convert prompt" });
     }
   });
