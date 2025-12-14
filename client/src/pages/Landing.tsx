@@ -1,14 +1,12 @@
 import { Link } from "wouter";
 import logoUrl from "@assets/Gemini_Generated_Image_2xk6nm2xk6nm2xk6_1765747550807.png";
 
-import Gemini_Generated_Image_2xk6nm2xk6nm2xk6 from "@assets/Gemini_Generated_Image_2xk6nm2xk6nm2xk6.png";
-
 export default function Landing() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-8">
         <img 
-          src={Gemini_Generated_Image_2xk6nm2xk6nm2xk6} 
+          src={logoUrl} 
           alt="SpeakJSON Logo" 
           className="w-48 h-48 object-contain"
           data-testid="img-logo"
