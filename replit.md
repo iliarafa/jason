@@ -1,8 +1,8 @@
-# Prompt to Dict
+# Speak JSON
 
 ## Overview
 
-A developer tool that converts natural language prompts into structured Python dictionaries using AI. Users enter casual prompts and receive formatted JSON output with dynamically generated keys that capture the prompt's intent. The app uses a self-correcting AI agent that validates and refines its output.
+A developer tool that converts natural language prompts into structured JSON using AI. Users enter casual prompts and receive formatted JSON output with dynamically generated keys that capture the prompt's intent. The app uses a self-correcting AI agent that validates and refines its output.
 
 ## User Preferences
 
