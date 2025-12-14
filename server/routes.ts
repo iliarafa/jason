@@ -332,7 +332,7 @@ export async function registerRoutes(
     try {
       const stripe = await getUncachableStripeClient();
       const products = await stripe.products.search({
-        query: "name:'Founder\\'s Pass'",
+        query: "name:'Founders Pass'",
       });
       
       if (products.data.length === 0) {
@@ -356,7 +356,7 @@ export async function registerRoutes(
         productId: product.id,
       });
     } catch (error) {
-      console.error("Error fetching Founder's Pass:", error);
+      console.error("Error fetching Founders Pass:", error);
       res.status(500).json({ error: "Failed to fetch pricing" });
     }
   });
@@ -366,7 +366,7 @@ export async function registerRoutes(
       const stripe = await getUncachableStripeClient();
       
       const products = await stripe.products.search({
-        query: "name:'Founder\\'s Pass'",
+        query: "name:'Founders Pass'",
       });
       
       if (products.data.length === 0) {
