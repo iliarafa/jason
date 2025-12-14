@@ -162,10 +162,12 @@ async function criticNode(state: typeof AgentState.State): Promise<Partial<typeo
     feedback: feedback,
   };
   
+  const existingHistory = state.attempts_history || [];
+  
   return {
     is_satisfactory: isSatisfactory,
     critique_feedback: feedback,
-    attempts_history: [...state.attempts_history, newHistoryEntry],
+    attempts_history: [...existingHistory, newHistoryEntry],
   };
 }
 

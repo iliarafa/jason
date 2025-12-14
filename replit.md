@@ -2,7 +2,7 @@
 
 ## Overview
 
-A developer tool that converts natural language prompts into structured Python dictionaries using AI. Users enter casual prompts and receive formatted JSON output with fields for identity, task, objective, specifications, and response format. This helps improve clarity and consistency when working with AI systems.
+A developer tool that converts natural language prompts into structured Python dictionaries using AI. Users enter casual prompts and receive formatted JSON output with dynamically generated keys that capture the prompt's intent. The app uses a self-correcting AI agent that validates and refines its output.
 
 ## User Preferences
 
@@ -22,13 +22,29 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express
 - **Language**: TypeScript (ESM modules)
 - **API Structure**: RESTful endpoints under `/api/` prefix
-- **Key Endpoint**: `POST /api/convert` - accepts natural language prompt, returns structured dictionary
+- **Key Endpoint**: `POST /api/convert` - accepts natural language prompt, returns structured dictionary with debug info
 - **Build Process**: esbuild for server bundling, Vite for client
 
 ### AI Integration
 - **Provider**: Anthropic Claude (claude-sonnet-4-5 model)
-- **Pattern**: Server-side API calls with structured system prompts
+- **Pattern**: LangGraph StateGraph with self-correcting reflexion loop
+- **Architecture**: Generator node creates JSON, Critic node validates and provides feedback
+- **Max Retries**: 3 attempts before returning best result
 - **Configuration**: Environment variables for API key and base URL (`AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`)
+
+### LangGraph Implementation
+The backend uses LangGraph to implement a self-correcting agent:
+1. **Generator Node**: Creates/refines JSON structure from natural language
+2. **Critic Node**: Validates output, provides constructive feedback
+3. **Conditional Edge**: Loops back to Generator if not satisfactory (max 3 attempts)
+4. **State Tracking**: Maintains attempt history for debugging
+
+### Debug Mode
+- Frontend toggle to enable debug mode
+- Shows self-correction process including:
+  - Total attempts count
+  - Satisfactory status
+  - Per-attempt output and critic feedback
 
 ### Data Storage
 - **ORM**: Drizzle ORM with PostgreSQL dialect
@@ -41,10 +57,10 @@ Preferred communication style: Simple, everyday language.
 client/           # React frontend
   src/
     components/   # UI components (Header, Footer, PromptInput, CodeOutput)
-    pages/        # Page components (Home, not-found)
+    pages/        # Page components (Home, Docs, not-found)
     lib/          # Utilities and query client
 server/           # Express backend
-  routes.ts       # API endpoints
+  routes.ts       # API endpoints with LangGraph agent
   storage.ts      # Data access layer
 shared/           # Shared types and schemas
   schema.ts       # Drizzle database schema
@@ -59,9 +75,31 @@ shared/           # Shared types and schemas
 - **PostgreSQL**: Configured via `DATABASE_URL` environment variable. Drizzle ORM handles schema migrations.
 
 ### Key NPM Packages
-- `@anthropic-ai/sdk`: Anthropic API client
+- `@langchain/langgraph`: LangGraph for stateful agent workflows
+- `@langchain/anthropic`: LangChain Anthropic integration
+- `@langchain/core`: Core LangChain utilities
+- `@anthropic-ai/sdk`: Anthropic API client (backup)
 - `drizzle-orm` / `drizzle-kit`: Database ORM and migration tooling
 - `@tanstack/react-query`: Async state management
 - `@radix-ui/*`: Headless UI primitives for shadcn/ui
 - `express`: HTTP server framework
 - `wouter`: Client-side routing
+
+## API Response Format
+
+```json
+{
+  "structured": { ... },
+  "debug": {
+    "total_attempts": 1,
+    "is_satisfactory": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "output": "{ ... }",
+        "feedback": "The dictionary is satisfactory..."
+      }
+    ]
+  }
+}
+```
