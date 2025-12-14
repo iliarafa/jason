@@ -1,0 +1,86 @@
+Act as a Senior Frontend Developer and UI Designer. I need a complete overhaul of the Documentation page (`Docs.tsx`) to match a specific "Card Stack" design with updated branding and content.
+
+Please replace the entire content of the Documentation page with the following structure and content.
+
+### GLOBAL STYLING
+* Background: Light gray (`bg-gray-50`).
+* Container: Centered, max-width 4xl (`max-w-4xl mx-auto px-6 py-12`).
+* Typography: Clean sans-serif (Inter/Geist).
+* Brand Color: Green (`#7be382`) for icons, badges, and buttons.
+
+### SECTION 1: HEADER
+* **Title:** "Speak JSON" (Large, Bold, Centered).
+* **Subtitle:** "The Bridge Between Human Chaos and Machine Order." (Medium gray, centered).
+
+### SECTION 2: THE PROBLEM (Card 1)
+* **Header:** Green Icon + "Why Structure Matters"
+* **Card Style:** White background, rounded-xl, shadow-sm, p-8.
+* **Content:**
+    * Text: "Whether you're engineering code or art, unstructured conversational output can hinder automation—a bug in workflows needing precision."
+    * Text (New Paragraph): "A paragraph of free-form text can't be easily piped into an API or provide the exact parameter control required for tasks like professional image generation. Speak JSON guides Large Language Models toward structured, actionable outputs like JSON specs, ditching narrative prose when it suits your needs—be it a database entry or a detailed Midjourney prompt."
+    * **Visual Example:** A gray code block (`bg-gray-100 p-4 rounded-md font-mono text-sm mt-4 text-gray-800`) with this content:
+        ```json
+        {
+          "prompt": "A surreal landscape with floating islands",
+          "style": "cyberpunk",
+          "resolution": "4K"
+        }
+        ```
+
+### SECTION 3: THE WORKFLOW (Card 2)
+* **Header:** Green Icon + "The Workflow"
+* **Card Style:** White background, rounded-xl, shadow-sm, p-8.
+* **Content:** A vertical list with Green Circular Number Badges (1, 2, 3):
+    1.  **Natural Language Input** (Bold Title)
+        "Users provide unstructured queries in natural language."
+    2.  **Intent Detection and Schema Enforcement** (Bold Title)
+        "The engine parses the input to detect user intent and applies a rigorous schema to impose structured formatting."
+    3.  **Validated JSON Output** (Bold Title)
+        "Users receive a schema-compliant JSON object, validated for integrity and ready for programmatic execution or integration."
+
+### SECTION 4: THE TWO MODES (Side-by-Side Cards)
+* **Header:** Green Icon + "Two Powerful Modes"
+* **Layout:** Grid with 2 equal-height columns.
+* **Left Card (Mode A):**
+    * **Title:** "Mode A: For Developers"
+    * **Desc:** "Turn messy text into API-ready code for CRMs and automation."
+    * **Snippet:** (Use `whitespace-pre` and small font)
+        ```json
+        {
+          "intent": "create_ticket",
+          "ticket": {
+            "title": "Auth Crash",
+            "priority": "critical",
+            "assignee": "Sarah",
+            "tags": ["bug", "backend"]
+          },
+          "notify_slack": true
+        }
+        ```
+* **Right Card (Mode B):**
+    * **Title:** "Mode B: For Artists"
+    * **Desc:** "Turn ideas into attribute-rich prompts for Midjourney & DALL-E."
+    * **Snippet:** (Use `whitespace-pre` and small font)
+        ```json
+        {
+          "subject": "Tiny astronaut in moss forest",
+          "style": ["Macro", "Photorealistic"],
+          "technical": {
+            "lighting": "God rays",
+            "lens": "35mm",
+            "f_stop": "f/1.8"
+          }
+        }
+        ```
+
+### SECTION 5: CAPABILITIES (Three Column Grid)
+* **Header:** Green Icon + "Capabilities"
+* **Layout:** 3 Columns. Each is a small white card (`p-6 rounded-lg shadow-sm`).
+    * **Card 1:** Title: "Strict Schema". Text: "Ensures integers are integers, not strings."
+    * **Card 2:** Title: "Nested Logic". Text: "Handles complex lists and sub-objects."
+    * **Card 3:** Title: "Universal Translator". Text: "Works with broken English or any language."
+
+### SECTION 6: FOOTER
+* **Action:** A large button with background `#7be382` and text "Start Structuring Now". Add `mt-12`.
+
+Implement this design using React and Tailwind CSS.
