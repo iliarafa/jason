@@ -4,7 +4,7 @@ import "./Landing.css";
 
 export default function Landing() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#fcfcfc]">
       <div className="flex flex-col items-center gap-8">
         <img 
           src={logoUrl} 
