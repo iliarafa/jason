@@ -1,0 +1,38 @@
+I need to completely rewrite the text content of the "Documentation" page to match our new branding as "Speak JSON".
+
+Please update the content in the documentation component (likely `Docs.tsx` or similar) with the following sections and text. Keep the existing styling/layout (cards, lists) but replace the words.
+
+### 1. HEADER / INTRO
+**Title:** Speak JSON
+**Subtitle:** The Bridge Between Human Chaos and Machine Order.
+**Intro Text:** "Human language is ambiguous. Software is deterministic. Speak JSON acts as the translation layer between the two. We don't just translate languages; we translate *formats*—turning vague natural language into strict, executable JSON payloads for developers and creators."
+
+### 2. SECTION: THE PROBLEM
+**Title:** Why Structure Matters
+**Content:** "If you are building AI apps, 'chatty' answers are bugs. A paragraph of text cannot be piped into an API, a CRM, or a database. You need zero-ambiguity data. Speak JSON forces Large Language Models to abandon the 'waffle' and output validated schemas every time."
+
+### 3. SECTION: THE TWO MODES
+**Title:** How It Works
+**Content:** (Display this as two distinct columns or cards)
+
+**Mode A: Data (For Developers)**
+* **Goal:** Turn messy text into API-ready code.
+* **Use Case:** Cleaning form data, automating CRM entries, parsing emails.
+* **Example Input:** "Ticket for a crash in auth, high priority, assign to Sarah."
+* **Example Output:** `{"module": "auth", "priority": "high", "assignee": "Sarah"}`
+
+**Mode B: Creative (For Artists)**
+* **Goal:** Turn simple ideas into professional prompt engineering.
+* **Use Case:** Midjourney, Stable Diffusion, DALL-E 3.
+* **Example Input:** "Cyberpunk city made of crystal."
+* **Example Output:** `{"subject": "Futuristic metropolis", "lighting": "Neon", "style": ["Cyberpunk", "Isometric"]}`
+
+### 4. SECTION: FEATURES
+**Title:** Capabilities
+**List Items:**
+* **Strict Schema Validation:** Ensures integers are integers, not strings.
+* **Nested Logic:** Handles complex lists and sub-objects (e.g., "A list of orders, each with a list of items").
+* **Universal Translator:** Speak in English, French, or Broken Text -> Get Standardized JSON.
+
+### 5. CALL TO ACTION
+**Button Text:** "Start Structuring Now"
