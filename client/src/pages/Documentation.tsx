@@ -62,7 +62,7 @@ export default function Documentation() {
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#7be382] text-white flex items-center justify-center font-semibold text-sm">3</div>
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm text-[#7be382] bg-[#ffffff]">3</div>
                   <div>
                     <h3 className="font-medium mb-1">Machine Order</h3>
                     <p className="text-gray-600 dark:text-muted-foreground">You receive a validated JSON object ready for code execution.</p>
