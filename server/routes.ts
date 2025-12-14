@@ -4,13 +4,20 @@ import { storage } from "./storage";
 import { StateGraph, START, Annotation } from "@langchain/langgraph";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import OpenAI from "openai";
+import Anthropic from "@anthropic-ai/sdk";
 import requestIp from "request-ip";
 
 const FREE_USAGE_LIMIT = 2;
+const CREATIVE_MODE_LIMIT = 100;
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
+
+const anthropic = new Anthropic({
+  apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
 });
 
 const AgentState = Annotation.Root({
@@ -173,17 +180,39 @@ async function generatorNode(state: typeof AgentState.State): Promise<Partial<ty
       : `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the dictionary based on this feedback.`;
   }
   
-  const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userMessage },
-    ],
-    response_format: { type: "json_object" },
-    max_tokens: 1024,
-  });
+  let jsonText: string;
   
-  const jsonText = response.choices[0]?.message?.content?.trim() || "{}";
+  if (isMidjourney) {
+    // Use Anthropic Claude for creative/midjourney mode
+    const response = await anthropic.messages.create({
+      model: "claude-sonnet-4-5",
+      max_tokens: 1024,
+      system: systemPrompt,
+      messages: [
+        { role: "user", content: userMessage },
+      ],
+    });
+    
+    const textBlock = response.content.find(block => block.type === "text");
+    const rawText = textBlock?.type === "text" ? textBlock.text.trim() : "{}";
+    
+    // Extract JSON from markdown code blocks if present
+    const jsonMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)```/);
+    jsonText = jsonMatch ? jsonMatch[1].trim() : rawText;
+  } else {
+    // Use OpenAI GPT-4o-mini for standard/data mode
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userMessage },
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 1024,
+    });
+    
+    jsonText = response.choices[0]?.message?.content?.trim() || "{}";
+  }
   
   return {
     current_structure: jsonText,
@@ -199,17 +228,39 @@ async function criticNode(state: typeof AgentState.State): Promise<Partial<typeo
     ? `Original image idea: "${state.input_text}"\n\nGenerated ImagePromptSchema:\n${state.current_structure}\n\nEvaluate this structure for schema compliance and quality.`
     : `Original prompt: "${state.input_text}"\n\nGenerated dictionary:\n${state.current_structure}\n\nEvaluate this dictionary and provide your assessment.`;
   
-  const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userMessage },
-    ],
-    response_format: { type: "json_object" },
-    max_tokens: 1024,
-  });
+  let responseText: string;
   
-  const responseText = response.choices[0]?.message?.content?.trim() || "{}";
+  if (isMidjourney) {
+    // Use Anthropic Claude for creative/midjourney mode
+    const response = await anthropic.messages.create({
+      model: "claude-sonnet-4-5",
+      max_tokens: 1024,
+      system: systemPrompt,
+      messages: [
+        { role: "user", content: userMessage },
+      ],
+    });
+    
+    const textBlock = response.content.find(block => block.type === "text");
+    const rawText = textBlock?.type === "text" ? textBlock.text.trim() : "{}";
+    
+    // Extract JSON from markdown code blocks if present
+    const jsonMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)```/);
+    responseText = jsonMatch ? jsonMatch[1].trim() : rawText;
+  } else {
+    // Use OpenAI GPT-4o-mini for standard/data mode
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userMessage },
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 1024,
+    });
+    
+    responseText = response.choices[0]?.message?.content?.trim() || "{}";
+  }
   
   let isSatisfactory = true;
   let feedback = "Satisfactory";
