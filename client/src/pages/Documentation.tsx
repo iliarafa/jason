@@ -55,7 +55,7 @@ export default function Documentation() {
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#7be382] text-white flex items-center justify-center font-semibold text-sm">2</div>
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm text-[#7be382] bg-[#ffffff]">2</div>
                   <div>
                     <h3 className="font-medium mb-1">Translation Layer</h3>
                     <p className="text-gray-600 dark:text-muted-foreground">Our engine identifies intent and forces a strict schema structure.</p>
