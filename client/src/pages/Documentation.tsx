@@ -87,7 +87,7 @@ export default function Documentation() {
               <Layers className="w-5 h-5 text-[#7be382]" />
               <h2 className="text-xl font-semibold">Two Powerful Modes</h2>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-6">
               <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
                 <div className="flex items-center gap-2 mb-3">
                   <Database className="w-5 h-5 text-[#7be382]" />
