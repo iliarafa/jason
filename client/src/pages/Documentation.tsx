@@ -11,7 +11,7 @@ export default function Documentation() {
       <main className="flex-1 py-12">
         <div className="max-w-4xl mx-auto px-6">
           <div className="mb-6">
-            <Link href="/">
+            <Link href="/app">
               <Button variant="ghost" className="gap-2" data-testid="link-back-home">
                 <ArrowLeft className="w-4 h-4" />
                 Back to Converter
@@ -162,7 +162,7 @@ export default function Documentation() {
           </section>
 
           <div className="text-center mt-12">
-            <Link href="/">
+            <Link href="/app">
               <Button 
                 size="lg" 
                 className="px-10 py-6 text-lg gap-2 bg-[#7be382] hover:bg-[#6bd372] text-white" 

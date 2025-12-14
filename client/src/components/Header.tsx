@@ -28,7 +28,7 @@ export default function Header() {
 
   return (
     <header className="h-16 border-b flex items-center justify-between gap-4 px-6">
-      <Link href="/">
+      <Link href="/app">
         <div className="flex items-center gap-3 cursor-pointer hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
           <div className="flex items-center justify-center w-9 h-9 rounded-md bg-primary text-primary-foreground">
             <Code2 className="w-5 h-5" />

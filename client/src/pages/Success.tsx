@@ -116,7 +116,7 @@ export default function Success() {
               </div>
             </div>
 
-            <Link href="/">
+            <Link href="/app">
               <Button className="w-full gap-2" size="lg" data-testid="button-start-structuring">
                 Start Structuring
                 <ArrowRight className="w-4 h-4" />
