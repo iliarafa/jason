@@ -34,9 +34,7 @@ export default function Documentation() {
               <h2 className="text-xl font-semibold">Why Structure Matters</h2>
             </div>
             <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
-              <p className="text-gray-600 dark:text-muted-foreground leading-relaxed" data-testid="text-problem">
-                If you are building AI apps, 'chatty' answers are bugs. A paragraph of text cannot be piped into an API, a CRM, or a database. You need zero-ambiguity data. Speak JSON forces Large Language Models to abandon the 'waffle' and output validated schemas every time.
-              </p>
+              <p className="text-gray-600 dark:text-muted-foreground leading-relaxed" data-testid="text-problem">If you are building AI apps, conversational output is a bug. A paragraph of unstructured text cannot be piped into an API, a CRM, or a database. You need zero-ambiguity data. Speak JSON forces Large Language Models to abandon narrative prose and output validated schemas every time.</p>
             </div>
           </section>
 
