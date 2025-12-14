@@ -9,12 +9,12 @@ export default function Landing() {
         <img 
           src={logoUrl} 
           alt="SpeakJSON Logo" 
-          className="w-48 h-48 object-contain"
+          className="w-32 h-32 sm:w-48 sm:h-48 object-contain"
           data-testid="img-logo"
         />
         <Link href="/app">
           <span 
-            className="text-4xl font-bold tracking-tight cursor-pointer text-gray-900 green-shuffle"
+            className="text-2xl sm:text-4xl font-bold tracking-tight cursor-pointer text-gray-900 green-shuffle"
             data-testid="link-speakjson"
           >
             SpeakJSON

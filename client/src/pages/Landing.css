@@ -9,6 +9,13 @@
   100% { color: #4a7c59; }
 }
 
-.green-shuffle:hover {
+.green-shuffle:hover,
+.green-shuffle:active {
   animation: greenShuffle 1.5s infinite;
+}
+
+@media (hover: none) {
+  .green-shuffle:active {
+    animation: greenShuffle 1.5s infinite;
+  }
 }
