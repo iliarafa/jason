@@ -1,0 +1,30 @@
+Act as a Senior AI Engineer and Full-Stack Developer. I need you to upgrade this application to use a robust "Self-Correcting" agent architecture.
+
+Please perform the following 4 steps strictly in order:
+
+### STEP 1: AUDIT & SCHEMA STRATEGY
+First, examine my current backend code.
+Then, STOP and ASK me the following question before writing any new code:
+"Do you want the agent to use a **Flexible Schema** (where the AI invents keys based on the prompt, best for generic tasks) or a **Strict Schema** (where the AI must adhere to a specific hardcoded list of fields, best for database entry)?"
+Wait for my answer, and then choose the appropriate Pydantic model strategy for Step 2.
+
+### STEP 2: IMPLEMENT THE BACKEND (CYCLIC GRAPH)
+Refactor the backend to use `langgraph` and `langchain`. You must implement a "Reflexion" pattern with the following components:
+1.  **State:** Define a TypedDict state containing `input_text`, `current_structure`, `critique_feedback`, and `attempt_count`.
+2.  **Generator Node:** An LLM node that generates the JSON structure. It must accept `critique_feedback` to fix mistakes if the previous attempt failed.
+3.  **Critic Node:** A separate LLM node that acts as a QA auditor. It compares the JSON against the User Input and returns `is_satisfactory` (bool) and `feedback` (str).
+4.  **Conditional Logic:** Implement a condition that loops back to the Generator if `is_satisfactory` is False (up to 3 max retries), or proceeds to END if True.
+
+### STEP 3: UPGRADE THE FRONTEND ("VIEW LOGIC")
+Update the user interface to support transparency:
+1.  Add a generic Toggle Switch or Checkbox labeled "View Agent Logic" (or "Debug Mode").
+2.  When this toggle is ON:
+    * Display the "Thought Process" or "Critique History" (e.g., show if the agent failed the first time and what the Critic said).
+    * Show the raw JSON output alongside the rendered result.
+3.  When the toggle is OFF:
+    * Show only the final, clean result.
+
+### STEP 4: DEPENDENCIES
+Ensure `langgraph`, `langchain-openai`, and `pydantic` are installed and configured correctly in `pyproject.toml` or `replit.nix`.
+
+Start by asking me the question in Step 1.
