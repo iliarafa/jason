@@ -48,7 +48,7 @@ export default function Documentation() {
             <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6">
               <div className="space-y-6">
                 <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#7be382] text-white flex items-center justify-center font-semibold text-sm">1</div>
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm bg-[#ffffff] text-[#7be382]">1</div>
                   <div>
                     <h3 className="font-medium mb-1">Input Chaos</h3>
                     <p className="text-gray-600 dark:text-muted-foreground">You speak natural language.</p>
