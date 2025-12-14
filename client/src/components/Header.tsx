@@ -2,6 +2,7 @@ import { Code2, Sun, Moon, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
+import PricingModal from "./PricingModal";
 
 export default function Header() {
   const [isDark, setIsDark] = useState(false);
@@ -36,6 +37,7 @@ export default function Header() {
         </div>
       </Link>
       <div className="flex items-center gap-2">
+        <PricingModal />
         <Link href="/docs">
           <Button variant="ghost" className="gap-2" data-testid="link-docs">
             <BookOpen className="w-4 h-4" />

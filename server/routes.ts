@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { StateGraph, START, END, Annotation } from "@langchain/langgraph";
+import { StateGraph, START, Annotation } from "@langchain/langgraph";
+import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { ChatAnthropic } from "@langchain/anthropic";
 
 const model = new ChatAnthropic({
@@ -297,6 +298,90 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Convert error:", error);
       res.status(500).json({ error: "Failed to convert prompt" });
+    }
+  });
+
+  app.get("/api/stripe-publishable-key", async (_req, res) => {
+    try {
+      const publishableKey = await getStripePublishableKey();
+      res.json({ publishableKey });
+    } catch (error) {
+      console.error("Error getting publishable key:", error);
+      res.status(500).json({ error: "Failed to get publishable key" });
+    }
+  });
+
+  app.get("/api/founders-pass", async (_req, res) => {
+    try {
+      const stripe = await getUncachableStripeClient();
+      const products = await stripe.products.search({
+        query: "name:'Founder\\'s Pass'",
+      });
+      
+      if (products.data.length === 0) {
+        return res.json({ available: false, priceId: null });
+      }
+      
+      const product = products.data[0];
+      const prices = await stripe.prices.list({ 
+        product: product.id, 
+        active: true,
+        limit: 1,
+      });
+      
+      if (prices.data.length === 0) {
+        return res.json({ available: false, priceId: null });
+      }
+      
+      res.json({ 
+        available: true, 
+        priceId: prices.data[0].id,
+        productId: product.id,
+      });
+    } catch (error) {
+      console.error("Error fetching Founder's Pass:", error);
+      res.status(500).json({ error: "Failed to fetch pricing" });
+    }
+  });
+
+  app.post("/api/create-checkout-session", async (req, res) => {
+    try {
+      const stripe = await getUncachableStripeClient();
+      
+      const products = await stripe.products.search({
+        query: "name:'Founder\\'s Pass'",
+      });
+      
+      if (products.data.length === 0) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      
+      const product = products.data[0];
+      const prices = await stripe.prices.list({ 
+        product: product.id, 
+        active: true,
+        limit: 1,
+      });
+      
+      if (prices.data.length === 0) {
+        return res.status(404).json({ error: "Price not found" });
+      }
+      
+      const priceId = prices.data[0].id;
+      const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+      
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [{ price: priceId, quantity: 1 }],
+        mode: 'subscription',
+        success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${baseUrl}`,
+      });
+
+      res.json({ url: session.url });
+    } catch (error) {
+      console.error("Checkout session error:", error);
+      res.status(500).json({ error: "Failed to create checkout session" });
     }
   });
 
