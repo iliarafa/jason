@@ -1,0 +1,17 @@
+@keyframes greenShuffle {
+  0% { color: #00FF00; }
+  10% { color: #32CD32; }
+  20% { color: #228B22; }
+  30% { color: #006400; }
+  40% { color: #90EE90; }
+  50% { color: #00FA9A; }
+  60% { color: #3CB371; }
+  70% { color: #2E8B57; }
+  80% { color: #7CFC00; }
+  90% { color: #ADFF2F; }
+  100% { color: #00FF00; }
+}
+
+.green-shuffle:hover {
+  animation: greenShuffle 1s infinite;
+}

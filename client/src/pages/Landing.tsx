@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import logoUrl from "@assets/Gemini_Generated_Image_2xk6nm2xk6nm2xk6_1765747550807.png";
+import "./Landing.css";
 
 export default function Landing() {
   return (
@@ -13,7 +14,7 @@ export default function Landing() {
         />
         <Link href="/app">
           <span 
-            className="text-4xl font-bold tracking-tight cursor-pointer transition-colors text-gray-900 hover:text-[#00FF00]"
+            className="text-4xl font-bold tracking-tight cursor-pointer text-gray-900 green-shuffle"
             data-testid="link-speakjson"
           >
             SpeakJSON
