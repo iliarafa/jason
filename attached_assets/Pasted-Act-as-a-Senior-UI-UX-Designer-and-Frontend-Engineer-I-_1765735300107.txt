@@ -1,0 +1,28 @@
+Act as a Senior UI/UX Designer and Frontend Engineer. I want you to completely redesign the interface of this app to look like a premium, modern developer tool (think Linear, Vercel, or OpenAI Playground).
+
+Please implement the following design system and features:
+
+### 1. VISUAL THEME & LAYOUT
+* **Theme:** Deep Dark Mode. Use a background of #0a0a0a, card backgrounds of #111111, and subtle borders of #333.
+* **Typography:** Use 'Inter' or 'Geist' for standard text and a high-quality Monospace font (like 'JetBrains Mono' or 'Fira Code') for all JSON and code inputs.
+* **Layout:**
+    * **Desktop:** A Split-Screen layout. Left side = User Input & Controls. Right side = Live Agent Output.
+    * **Mobile:** Stacked layout (Input top, Output bottom).
+
+### 2. CORE COMPONENTS
+* **Input Area:** A large, distraction-free textarea with no outline, just a subtle glow on focus. Place the "Generate" button prominently below it (use a distinct accent color like Indigo or Emerald).
+* **The Output (JSON):** DO NOT just dump text. Use a syntax highlighting library (like `react-syntax-highlighter` or `prismjs`) to render the JSON with proper coloring for keys, strings, and booleans. It should look like an IDE.
+* **The "View Logic" Toggle:** Make this a sleek, pill-shaped toggle switch in the top-right corner.
+    * **Label:** "Debug Mode" or "Show Internals".
+
+### 3. INTERACTIVE FEEDBACK (Crucial)
+* **Loading State:** When the agent is running, don't just say "Loading." Show a status indicator that updates: "Drafting Structure..." -> "Critiquing..." -> "Refining..."
+* **Logic View (When Toggle is ON):**
+    * Render the "Critic's Feedback" and "Attempt Count" in a visually distinct "Terminal" style box (e.g., green text on black background) appearing *above* the final JSON.
+    * Use a collapsible accordion if the trace is long.
+
+### 4. ANIMATIONS
+* Use smooth fade-ins for the results.
+* If using React, use `framer-motion` for expanding/collapsing the "Logic" view.
+
+**Tech Stack Preference:** Use Tailwind CSS for styling if possible. If not, use clean, scoped CSS modules.
