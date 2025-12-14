@@ -13,7 +13,7 @@ export default function Landing() {
         />
         <Link href="/app">
           <span 
-            className="text-4xl font-bold tracking-tight cursor-pointer hover-elevate active-elevate-2 px-6 py-3 rounded-lg transition-colors text-gray-900"
+            className="text-4xl font-bold tracking-tight cursor-pointer transition-colors text-gray-900 hover:text-[#00FF00]"
             data-testid="link-speakjson"
           >
             SpeakJSON
