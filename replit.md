@@ -50,10 +50,17 @@ The backend uses LangGraph to implement a self-correcting agent:
   - Satisfactory status
   - Per-attempt output and critic feedback
 
+### Metered Usage System
+- **Free Limit**: 2 generations per IP address
+- **Tracking**: In-memory Map keyed by IP (uses request-ip package)
+- **402 Response**: Returns `{ error: "usage_limit_reached", message: "..." }` when limit exceeded
+- **Frontend Handling**: Home.tsx catches 402 and opens PricingModal with upgrade message
+- **Upgrade Flow**: PricingModal shows Founder's Pass ($4.99/month) with Stripe checkout
+
 ### Data Storage
 - **ORM**: Drizzle ORM with PostgreSQL dialect
 - **Schema Location**: `shared/schema.ts`
-- **Current Storage**: In-memory storage for user data (`server/storage.ts`)
+- **Current Storage**: In-memory storage for user data and guest usage tracking (`server/storage.ts`)
 - **Database Ready**: Schema and migrations configured for PostgreSQL when provisioned
 
 ### Project Structure
