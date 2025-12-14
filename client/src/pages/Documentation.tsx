@@ -40,6 +40,13 @@ export default function Documentation() {
               <p className="text-gray-600 dark:text-muted-foreground leading-relaxed" data-testid="text-problem-2">
                 A paragraph of free-form text can't be easily piped into an API or provide the exact parameter control required for tasks like professional image generation. Speak JSON guides Large Language Models toward structured, actionable outputs like JSON specs, ditching narrative prose when it suits your needs—be it a database entry or a detailed Midjourney prompt.
               </p>
+              <div className="bg-gray-100 dark:bg-muted p-4 rounded-md font-mono text-sm text-gray-800 dark:text-foreground mt-4 overflow-x-auto">
+                <pre>{`{
+  "prompt": "A surreal landscape with floating islands",
+  "style": "cyberpunk",
+  "resolution": "4K"
+}`}</pre>
+              </div>
             </div>
           </section>
 
