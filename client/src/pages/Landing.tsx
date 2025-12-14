@@ -3,7 +3,7 @@ import logoUrl from "@assets/Gemini_Generated_Image_2xk6nm2xk6nm2xk6_17657475508
 
 export default function Landing() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center" style={{ backgroundColor: '#fafafa' }}>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-white">
       <div className="flex flex-col items-center gap-8">
         <img 
           src={logoUrl} 
