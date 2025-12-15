@@ -108,7 +108,7 @@ export default function Home() {
                   data-testid="button-mode-midjourney"
                 >
                   <Image className="w-4 h-4" />
-                  Midjourney Prompt
+                  Creative Mode
                 </Button>
               </div>
               <div className="flex items-center gap-3 bg-muted/50 rounded-full px-4 py-2">
