@@ -103,16 +103,10 @@ export default function Documentation() {
                   <h3 className="font-semibold">Midjourney</h3>
                 </div>
                 <p className="text-gray-600 dark:text-muted-foreground mb-4">
-                  Generate prompts with parameters. Copy formats as /imagine command.
+                  Generate prompts with parameters. Toggle between Command and JSON view.
                 </p>
                 <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
-{`{
-  "prompt": "wizard portrait...",
-  "parameters": {
-    "ar": "16:9", "v": "6.1",
-    "q": 2, "s": 150
-  }
-}`}
+{`wizard portrait... --ar 16:9 --v 6.1 --q 2 --s 150`}
                 </div>
               </div>
               <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6 h-full">
@@ -177,10 +171,10 @@ export default function Documentation() {
               <div className="bg-white dark:bg-card rounded-lg shadow-sm p-6">
                 <div className="flex items-center gap-2 mb-2">
                   <Globe className="w-4 h-4 text-[#7be382]" />
-                  <h3 className="font-semibold">Format-Aware Copy</h3>
+                  <h3 className="font-semibold">Editable Output</h3>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-muted-foreground">
-                  Midjourney copies as /imagine command. Others copy as JSON.
+                  Edit output like a notebook. Add keys, tweak values, copy when ready.
                 </p>
               </div>
             </div>

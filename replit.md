@@ -18,8 +18,8 @@ Preferred communication style: Simple, everyday language.
 - **Build Tool**: Vite with hot module replacement
 - **Design Pattern**: Component-based architecture with page components in `client/src/pages/` and reusable UI in `client/src/components/`
 - **Theme**: Premium deep dark mode with emerald accent (#0a0a0a background, #111 cards, emerald primary)
-- **Typography**: Inter for UI text, JetBrains Mono for code
-- **Syntax Highlighting**: react-syntax-highlighter with vscDarkPlus theme for JSON output
+- **Typography**: Inter for UI text, JetBrains Mono for code/output
+- **Editable Output**: Textarea-based output that users can freely edit like a notebook
 - **Animations**: framer-motion for debug panel transitions
 
 ### Backend Architecture
@@ -55,9 +55,12 @@ The backend uses LangGraph to implement a self-correcting agent:
   - Satisfactory status
   - Per-attempt output and critic feedback
 
-### Smart Copy Feature
-- Midjourney: Copies as `/imagine prompt:... --ar 16:9 --v 6.1` command format
-- Other models: Copies as JSON
+### View Mode Toggle & Editable Output
+- **View Mode Toggle**: For Midjourney, toggle between Command view (plain text) and JSON view
+- **Command Format**: `prompt text --ar 16:9 --v 6.1` (no `/imagine prompt:` prefix)
+- **Auto-Switch**: Midjourney defaults to Command view, other models default to JSON view
+- **Editable Output**: Output area is fully editable like a notebook - users can modify JSON, add keys/values, tweak parameters
+- **Copy Button**: Copies whatever is currently displayed in the editor
 
 ### Metered Usage System
 - **Free Limit**: 2 generations per IP address
