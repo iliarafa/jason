@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Check, Copy, Code2, ChevronDown, ChevronRight, Terminal, AlertCircle, CheckCircle2 } from "lucide-react";
-import { useState } from "react";
+import { Check, Copy, Code2, ChevronDown, ChevronRight, Terminal, AlertCircle, CheckCircle2, Braces } from "lucide-react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -13,6 +13,7 @@ interface DebugInfo {
 
 type LoadingPhase = "idle" | "drafting" | "critiquing" | "refining" | "complete";
 type ModelType = "sdxl" | "midjourney" | "dalle3" | "comfyui";
+type ViewMode = "command" | "json";
 
 interface CodeOutputProps {
   code: string | null;
@@ -69,22 +70,28 @@ function formatMidjourneyCommand(jsonStr: string): string {
 }
 
 export default function CodeOutput({ code, isLoading, loadingPhase = "idle", debugMode, debugInfo, model = "sdxl" }: CodeOutputProps) {
-  const [copiedType, setCopiedType] = useState<"command" | "json" | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>(model === "midjourney" ? "command" : "json");
   const [expandedAttempts, setExpandedAttempts] = useState<Set<number>>(new Set());
 
-  const handleCopyCommand = async () => {
-    if (!code) return;
-    const textToCopy = formatMidjourneyCommand(code);
-    await navigator.clipboard.writeText(textToCopy);
-    setCopiedType("command");
-    setTimeout(() => setCopiedType(null), 2000);
+  useEffect(() => {
+    setViewMode(model === "midjourney" ? "command" : "json");
+  }, [model]);
+
+  const getDisplayContent = (): string => {
+    if (!code) return "";
+    if (viewMode === "command" && model === "midjourney") {
+      return formatMidjourneyCommand(code);
+    }
+    return code;
   };
 
-  const handleCopyJson = async () => {
-    if (!code) return;
-    await navigator.clipboard.writeText(code);
-    setCopiedType("json");
-    setTimeout(() => setCopiedType(null), 2000);
+  const handleCopy = async () => {
+    const textToCopy = getDisplayContent();
+    if (!textToCopy) return;
+    await navigator.clipboard.writeText(textToCopy);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const toggleAttempt = (attempt: number) => {
@@ -99,38 +106,49 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
     });
   };
 
+  const displayContent = getDisplayContent();
+
   return (
     <div className="flex flex-col h-full gap-4">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Output</h2>
         {code && !isLoading && (
           <div className="flex items-center gap-2">
             {model === "midjourney" && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleCopyCommand}
-                className="gap-2 h-7 text-xs"
-                data-testid="button-copy-command"
-              >
-                {copiedType === "command" ? (
-                  <><Check className="w-3 h-3" />Copied</>
-                ) : (
-                  <><Terminal className="w-3 h-3" />Copy Command</>
-                )}
-              </Button>
+              <div className="flex items-center rounded-md border border-border/50 p-0.5">
+                <Button
+                  size="sm"
+                  variant={viewMode === "command" ? "secondary" : "ghost"}
+                  onClick={() => setViewMode("command")}
+                  className="gap-1.5 h-6 text-xs px-2"
+                  data-testid="button-view-command"
+                >
+                  <Terminal className="w-3 h-3" />
+                  Command
+                </Button>
+                <Button
+                  size="sm"
+                  variant={viewMode === "json" ? "secondary" : "ghost"}
+                  onClick={() => setViewMode("json")}
+                  className="gap-1.5 h-6 text-xs px-2"
+                  data-testid="button-view-json"
+                >
+                  <Braces className="w-3 h-3" />
+                  JSON
+                </Button>
+              </div>
             )}
             <Button
               size="sm"
               variant="ghost"
-              onClick={handleCopyJson}
+              onClick={handleCopy}
               className="gap-2 h-7 text-xs"
-              data-testid="button-copy-json"
+              data-testid="button-copy"
             >
-              {copiedType === "json" ? (
+              {copied ? (
                 <><Check className="w-3 h-3" />Copied</>
               ) : (
-                <><Copy className="w-3 h-3" />Copy JSON</>
+                <><Copy className="w-3 h-3" />Copy</>
               )}
             </Button>
           </div>
@@ -167,25 +185,25 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
               </p>
             </div>
           </div>
+        ) : viewMode === "command" ? (
+          <div className="flex-1 overflow-auto p-4">
+            <p className="text-sm font-mono text-foreground whitespace-pre-wrap break-words leading-relaxed" data-testid="text-output-command">
+              {displayContent}
+            </p>
+          </div>
         ) : (
           <div className="flex-1 overflow-auto p-4">
             <SyntaxHighlighter
               language="json"
               style={customStyle}
               customStyle={{ background: "transparent", margin: 0, padding: 0 }}
-              data-testid="text-output"
+              data-testid="text-output-json"
             >
-              {code}
+              {displayContent}
             </SyntaxHighlighter>
           </div>
         )}
       </div>
-
-      {code && !isLoading && model === "midjourney" && (
-        <div className="text-xs text-muted-foreground bg-muted/30 rounded-md px-3 py-2">
-          <span className="font-medium">Copy Command</span> formats as <code className="text-primary font-mono">/imagine prompt:...</code> | <span className="font-medium">Copy JSON</span> copies raw dictionary
-        </div>
-      )}
 
       <AnimatePresence>
         {debugMode && debugInfo && (
