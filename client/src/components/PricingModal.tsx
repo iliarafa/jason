@@ -92,9 +92,7 @@ export default function PricingModal({
               Limited Time
             </Badge>
           </div>
-          <DialogTitle className="text-center text-2xl">
-            Founder's Pass
-          </DialogTitle>
+          <DialogTitle className="text-center text-2xl">Founders Pass</DialogTitle>
         </DialogHeader>
         
         <p id="pricing-description" className="sr-only">
