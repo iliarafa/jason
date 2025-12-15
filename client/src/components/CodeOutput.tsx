@@ -69,20 +69,22 @@ function formatMidjourneyCommand(jsonStr: string): string {
 }
 
 export default function CodeOutput({ code, isLoading, loadingPhase = "idle", debugMode, debugInfo, model = "sdxl" }: CodeOutputProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedType, setCopiedType] = useState<"command" | "json" | null>(null);
   const [expandedAttempts, setExpandedAttempts] = useState<Set<number>>(new Set());
 
-  const handleCopy = async () => {
+  const handleCopyCommand = async () => {
     if (!code) return;
-    
-    let textToCopy = code;
-    if (model === "midjourney") {
-      textToCopy = formatMidjourneyCommand(code);
-    }
-    
+    const textToCopy = formatMidjourneyCommand(code);
     await navigator.clipboard.writeText(textToCopy);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopiedType("command");
+    setTimeout(() => setCopiedType(null), 2000);
+  };
+
+  const handleCopyJson = async () => {
+    if (!code) return;
+    await navigator.clipboard.writeText(code);
+    setCopiedType("json");
+    setTimeout(() => setCopiedType(null), 2000);
   };
 
   const toggleAttempt = (attempt: number) => {
@@ -97,36 +99,41 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
     });
   };
 
-  const getCopyButtonText = () => {
-    if (copied) return "Copied";
-    if (model === "midjourney") return "Copy Command";
-    return "Copy JSON";
-  };
-
   return (
     <div className="flex flex-col h-full gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Output</h2>
         {code && !isLoading && (
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={handleCopy}
-            className="gap-2 h-7 text-xs"
-            data-testid="button-copy"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3 h-3" />
-                {getCopyButtonText()}
-              </>
-            ) : (
-              <>
-                <Copy className="w-3 h-3" />
-                {getCopyButtonText()}
-              </>
+          <div className="flex items-center gap-2">
+            {model === "midjourney" && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleCopyCommand}
+                className="gap-2 h-7 text-xs"
+                data-testid="button-copy-command"
+              >
+                {copiedType === "command" ? (
+                  <><Check className="w-3 h-3" />Copied</>
+                ) : (
+                  <><Terminal className="w-3 h-3" />Copy Command</>
+                )}
+              </Button>
             )}
-          </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleCopyJson}
+              className="gap-2 h-7 text-xs"
+              data-testid="button-copy-json"
+            >
+              {copiedType === "json" ? (
+                <><Check className="w-3 h-3" />Copied</>
+              ) : (
+                <><Copy className="w-3 h-3" />Copy JSON</>
+              )}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -176,7 +183,7 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
 
       {code && !isLoading && model === "midjourney" && (
         <div className="text-xs text-muted-foreground bg-muted/30 rounded-md px-3 py-2">
-          Copy will format as Midjourney command: <code className="text-primary font-mono">/imagine prompt:...</code>
+          <span className="font-medium">Copy Command</span> formats as <code className="text-primary font-mono">/imagine prompt:...</code> | <span className="font-medium">Copy JSON</span> copies raw dictionary
         </div>
       )}
 
