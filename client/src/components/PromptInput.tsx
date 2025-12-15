@@ -13,12 +13,12 @@ interface PromptInputProps {
 }
 
 const placeholders: Record<Mode, string> = {
-  standard: `Describe what you want to structure...
+  standard: `Describe your task, plan, or loose thoughts...
 
-Example: I need a user profile with name, email, preferences for theme and notifications, and a list of recent orders with product name, quantity, and price.`,
-  midjourney: `Describe an image idea...
+Example: I need to plan a kid's birthday party for Saturday. Need a clown, a cake (chocolate), invite the whole class (20 kids), and buy balloons. Budget is $200.`,
+  midjourney: `Describe your artistic concept...
 
-Example: A futuristic city made of crystal, with flying vehicles and holographic advertisements floating between buildings.`,
+Example: A futuristic city made of crystal, neon lighting, cinematic style, shot on 35mm lens.`,
 };
 
 export default function PromptInput({ value, onChange, onConvert, isLoading, mode }: PromptInputProps) {
