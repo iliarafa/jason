@@ -86,14 +86,14 @@ export default function Documentation() {
                   <Image className="w-5 h-5 text-[#7be382]" />
                   <h3 className="font-semibold">Stable Diffusion XL</h3>
                 </div>
-                <p className="text-gray-600 dark:text-muted-foreground mb-4">Full control over prompts, negative prompts, steps, sampler, and resolution.</p>
+                <p className="text-gray-600 dark:text-muted-foreground mb-4">Comma-separated tags with quality boosters, auto-injected negatives, and optimal resolution buckets.</p>
                 <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
 {`{
   "prompt": "cyberpunk street...",
-  "negative_prompt": "blurry...",
-  "steps": 30,
-  "sampler": "DPM++ 2M Karras",
-  "width": 768, "height": 1344
+  "negative_prompt": "text, watermark...",
+  "width": 768, "height": 1344,
+  "steps": 30, "cfg_scale": 7,
+  "sampler_name": "DPM++ 2M Karras"
 }`}
                 </div>
               </div>
@@ -130,13 +130,13 @@ export default function Documentation() {
                   <h3 className="font-semibold">ComfyUI</h3>
                 </div>
                 <p className="text-gray-600 dark:text-muted-foreground mb-4">
-                  Node-based workflow parameters including sampler and latent settings.
+                  Parameter manifest with weighting syntax, embeddings, and KSampler settings.
                 </p>
                 <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
 {`{
-  "positive_prompt": "castle...",
-  "checkpoint": "juggernautXL",
-  "sampler": { ... },
+  "positive_prompt": "(castle:1.2)...",
+  "negative_prompt": "embedding:...",
+  "KSampler_Settings": { ... },
   "latent_image": { ... }
 }`}
                 </div>
