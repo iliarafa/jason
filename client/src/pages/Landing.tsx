@@ -12,17 +12,15 @@ export default function Landing() {
           className="w-32 h-32 sm:w-48 sm:h-48 object-contain"
           data-testid="img-logo"
         />
-        <div className="flex items-baseline gap-3">
-          <Link href="/app">
-            <span 
-              className="text-2xl sm:text-4xl font-bold tracking-tight cursor-pointer text-gray-900 green-shuffle"
-              data-testid="link-speakjson"
-            >JASON</span>
-          </Link>
-          <span className="text-sm sm:text-base text-gray-500" data-testid="text-tagline">
-            your assistant director
-          </span>
-        </div>
+        <Link href="/app">
+          <span 
+            className="text-2xl sm:text-4xl font-bold tracking-tight cursor-pointer text-gray-900 green-shuffle"
+            data-testid="link-speakjson"
+          >JASON</span>
+        </Link>
+        <span className="text-sm sm:text-base text-gray-500 -mt-4" data-testid="text-tagline">
+          your assistant director
+        </span>
       </div>
     </div>
   );
