@@ -36,7 +36,7 @@ Preferred communication style: Simple, everyday language.
   - SDXL: prompt (comma-separated tags), negative_prompt (auto-injected quality filters), width/height (optimal resolution buckets), steps, cfg_scale, seed, sampler_name
   - Midjourney: prompt, parameters (ar, v, q, s, c)
   - DALL-E 3: model, prompt (natural language paragraph), size, quality, style, n (no negative_prompt - converts exclusions to positive phrasing)
-  - ComfyUI: positive_prompt, negative_prompt, checkpoint, sampler, latent_image, seed
+  - ComfyUI: positive_prompt (with weighting syntax), negative_prompt (with embeddings), KSampler_Settings (sampler_name, scheduler, steps, cfg, denoise), latent_image
 - **Intelligent Inference**: Phrases like "vertical", "TikTok", "cinematic" auto-map to aspect ratios
 - **Pattern**: LangGraph StateGraph with self-correcting reflexion loop
 - **Max Retries**: 3 attempts before returning best result
