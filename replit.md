@@ -35,7 +35,7 @@ Preferred communication style: Simple, everyday language.
 - **Model-Specific System Prompts**: Each model has a dedicated system prompt with:
   - SDXL: prompt, negative_prompt, steps, sampler, seed, cfg_scale, width, height
   - Midjourney: prompt, parameters (ar, v, q, s, c)
-  - DALL-E 3: prompt, size, quality, style
+  - DALL-E 3: model, prompt (natural language paragraph), size, quality, style, n (no negative_prompt - converts exclusions to positive phrasing)
   - ComfyUI: positive_prompt, negative_prompt, checkpoint, sampler, latent_image, seed
 - **Intelligent Inference**: Phrases like "vertical", "TikTok", "cinematic" auto-map to aspect ratios
 - **Pattern**: LangGraph StateGraph with self-correcting reflexion loop

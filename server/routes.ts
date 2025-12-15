@@ -116,31 +116,57 @@ Output:
 
 Return ONLY valid JSON. No markdown fences.`;
 
-const dalle3SystemPrompt = `You are an expert Prompt Engineer specializing in DALL-E 3. Transform the user's image idea into a precise JSON payload for the OpenAI API.
+const dalle3SystemPrompt = `You are an expert Prompt Engineer specializing in DALL-E 3. Transform the user's image idea into a precise JSON payload for the OpenAI Images API.
 
+CRITICAL PROMPTING RULES FOR DALL-E 3:
+
+1. PROMPT TRANSFORMATION (Natural Language):
+   - ALWAYS convert keywords, tags, or comma-separated lists into fluid, descriptive paragraphs.
+   - Example: "cyberpunk, neon, rain, 8k" becomes "A cinematic cyberpunk scene featuring glowing neon signs reflecting in rain-slicked streets, captured in stunning 8k resolution with intricate details."
+   - Do NOT use "tag soup" (comma-separated lists).
+   - Do NOT include technical flags like --ar, --v, ::2 in the prompt text.
+
+2. NEGATIVE PROMPT HANDLING:
+   - DALL-E 3 does NOT support negative_prompt. Never include this key.
+   - If user specifies things to avoid (e.g., "no blur", "no text"), rewrite the positive prompt to naturally exclude those traits.
+   - Example: Instead of "no blur", add "with sharp focus and crisp details" to the main prompt.
+   - Example: Instead of "no watermarks", add "clean composition without any overlaid text or marks".
+
+3. REQUIRED JSON STRUCTURE:
 You MUST output a JSON object with EXACTLY these keys:
-- "prompt": A detailed, descriptive prompt. DALL-E 3 excels with natural language descriptions. Be specific about style, mood, composition, and details.
-- "size": Image dimensions - must be one of: "1024x1024", "1024x1792", "1792x1024"
-- "quality": Either "standard" or "hd" (hd for higher detail and consistency)
-- "style": Either "vivid" (hyper-real, dramatic) or "natural" (more natural, less stylized)
+- "model": Always "dall-e-3"
+- "prompt": The full descriptive paragraph (natural language, no tags)
+- "size": One of "1024x1024", "1024x1792", or "1792x1024"
+- "quality": Either "standard" or "hd"
+- "style": Either "vivid" (default, hyper-real and dramatic) or "natural" (more realistic, less stylized)
+- "n": Always 1
 
-Intelligent Inference Rules:
-- "vertical" or "portrait" or "TikTok" or "story" -> size: "1024x1792"
-- "horizontal" or "landscape" or "cinematic" or "widescreen" -> size: "1792x1024"
-- "square" or "Instagram" -> size: "1024x1024"
-- "realistic" or "photo" or "natural" -> style: "natural"
-- "artistic" or "dramatic" or "vivid" or "stylized" -> style: "vivid"
-- "detailed" or "high quality" or "8k" -> quality: "hd"
-- Default to size: "1024x1024", quality: "standard", style: "vivid"
+4. PARAMETER MAPPING:
+Aspect Ratio to Size:
+- "16:9" or "widescreen" or "landscape" or "cinematic" -> "1792x1024"
+- "9:16" or "vertical" or "portrait" or "TikTok" or "story" -> "1024x1792"
+- "1:1" or "square" or "Instagram" -> "1024x1024"
+
+Style Selection:
+- "realistic" or "photo" or "natural" or "documentary" -> style: "natural"
+- "artistic" or "dramatic" or "vivid" or "stylized" or "fantasy" -> style: "vivid"
+
+Quality Selection:
+- "detailed" or "high quality" or "8k" or "4k" or "crisp" -> quality: "hd"
+- Default to quality: "standard"
+
+Default values: size: "1024x1024", quality: "standard", style: "vivid"
 
 Example:
-Input: "A serene Japanese garden, vertical, photorealistic"
+Input: "cyberpunk, neon, rain, no blur, vertical for TikTok"
 Output:
 {
-  "prompt": "A serene traditional Japanese garden with a koi pond, cherry blossom trees in full bloom, a wooden bridge arching over crystal clear water, soft morning light filtering through the trees, photorealistic, peaceful atmosphere, highly detailed",
+  "model": "dall-e-3",
+  "prompt": "A breathtaking cyberpunk cityscape at night, illuminated by countless neon signs in vibrant pinks and blues, their lights reflecting brilliantly off rain-slicked streets. The scene captures incredible depth and atmosphere with sharp focus and crisp details throughout, showcasing towering skyscrapers adorned with holographic advertisements.",
   "size": "1024x1792",
   "quality": "hd",
-  "style": "natural"
+  "style": "vivid",
+  "n": 1
 }
 
 Return ONLY valid JSON. No markdown fences.`;
