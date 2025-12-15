@@ -33,7 +33,7 @@ Preferred communication style: Simple, everyday language.
 - **AI Provider**: Anthropic Claude (claude-sonnet-4-5) for all models
 - **Supported Models**: sdxl, midjourney, dalle3, comfyui
 - **Model-Specific System Prompts**: Each model has a dedicated system prompt with:
-  - SDXL: prompt, negative_prompt, steps, sampler, seed, cfg_scale, width, height
+  - SDXL: prompt (comma-separated tags), negative_prompt (auto-injected quality filters), width/height (optimal resolution buckets), steps, cfg_scale, seed, sampler_name
   - Midjourney: prompt, parameters (ar, v, q, s, c)
   - DALL-E 3: model, prompt (natural language paragraph), size, quality, style, n (no negative_prompt - converts exclusions to positive phrasing)
   - ComfyUI: positive_prompt, negative_prompt, checkpoint, sampler, latent_image, seed

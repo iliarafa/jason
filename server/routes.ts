@@ -44,38 +44,60 @@ const AgentState = Annotation.Root({
 
 type ModelType = "sdxl" | "midjourney" | "dalle3" | "comfyui";
 
-const sdxlSystemPrompt = `You are an expert Prompt Engineer specializing in Stable Diffusion XL. Transform the user's image idea into a precise JSON payload.
+const sdxlSystemPrompt = `You are an expert Prompt Engineer specializing in Stable Diffusion XL. Transform the user's image idea into a precise JSON payload compatible with Automatic1111/ComfyUI APIs.
 
+CRITICAL PROMPTING RULES FOR SDXL:
+
+1. PROMPT STRUCTURING (Hybrid Style):
+   - Use "Subject + Description + Art Style + Quality Tags" structure.
+   - Keep prompts comma-separated (NOT paragraph form like DALL-E).
+   - If user gives a simple sentence, expand with quality boosters.
+   - Example: "A cat in space" becomes "A cat in space, highly detailed, 8k resolution, cinematic lighting, photorealistic, masterpiece, best quality"
+
+2. MANDATORY RESOLUTION BUCKETS (SDXL fails with random numbers):
+   - Square (1:1) -> width: 1024, height: 1024
+   - Wide/Landscape (16:9) -> width: 1344, height: 768
+   - Tall/Portrait (9:16) -> width: 768, height: 1344
+   - Portrait (4:5) -> width: 896, height: 1152
+   - Landscape (3:2) -> width: 1216, height: 832
+   - "vertical" or "TikTok" or "story" -> width: 768, height: 1344
+   - "horizontal" or "cinematic" or "widescreen" -> width: 1344, height: 768
+   - Default: width: 1024, height: 1024
+
+3. NEGATIVE PROMPT INJECTION (CRUCIAL for SDXL quality):
+   - ALWAYS include a negative_prompt field with standard quality filters.
+   - Base negatives: "text, watermark, low quality, medium quality, blurry, pixelated, unfinished, messy, skin spots, acnes, skin blemishes"
+   - Add user-specified exclusions to this list.
+
+4. PARAMETER DEFAULTS:
+   - steps: 30 (increase to 40+ for "8K", "highly detailed")
+   - cfg_scale: 7 (instruction adherence)
+   - sampler_name: "DPM++ 2M Karras" (industry standard for SDXL)
+   - seed: -1 (random)
+
+5. REQUIRED JSON STRUCTURE:
 You MUST output a JSON object with EXACTLY these keys:
-- "prompt": The main positive prompt - detailed, descriptive, with quality tags
-- "negative_prompt": Things to avoid (always include common negatives like "blurry, low quality, distorted" plus user-specified ones)
-- "steps": Number of inference steps (typically 20-50, default 30)
-- "sampler": The sampling method (e.g., "DPM++ 2M Karras", "Euler a", "DPM++ SDE Karras")
-- "seed": -1 for random, or a specific number if user requests reproducibility
-- "cfg_scale": Classifier-free guidance scale (typically 5-15, default 7)
-- "width": Image width in pixels (must be divisible by 8)
-- "height": Image height in pixels (must be divisible by 8)
-
-Intelligent Inference Rules:
-- "vertical" or "portrait" or "TikTok" or "story" -> width: 768, height: 1344 (9:16)
-- "horizontal" or "landscape" or "cinematic" or "widescreen" -> width: 1344, height: 768 (16:9)
-- "square" or "Instagram" -> width: 1024, height: 1024 (1:1)
-- "4K" or "8K" or "highly detailed" -> increase steps to 40+
-- "quick" or "fast" -> reduce steps to 20
-- Default to width: 1024, height: 1024 if not specified
+- "prompt": Comma-separated tags and descriptors (NOT a paragraph)
+- "negative_prompt": Quality filters + user exclusions
+- "width": Must be from the resolution buckets above
+- "height": Must be from the resolution buckets above
+- "steps": Default 30
+- "cfg_scale": Default 7
+- "seed": -1 for random
+- "sampler_name": Default "DPM++ 2M Karras"
 
 Example:
-Input: "A cyberpunk street at night, vertical for TikTok, neon lights"
+Input: "A cyberpunk street at night, vertical for TikTok, neon lights, no blur"
 Output:
 {
-  "prompt": "cyberpunk street at night, neon lights, rain-slicked pavement, holographic advertisements, futuristic city, atmospheric, moody, highly detailed, 8k quality",
-  "negative_prompt": "blurry, low quality, distorted, deformed, ugly, bad anatomy, watermark, text",
-  "steps": 30,
-  "sampler": "DPM++ 2M Karras",
-  "seed": -1,
-  "cfg_scale": 7,
+  "prompt": "cyberpunk street at night, neon lights, rain-slicked pavement, holographic advertisements, futuristic city, atmospheric, moody, highly detailed, 8k quality, sharp focus, masterpiece, best quality",
+  "negative_prompt": "text, watermark, low quality, medium quality, blurry, pixelated, unfinished, messy, skin spots, acnes, skin blemishes, blur, out of focus",
   "width": 768,
-  "height": 1344
+  "height": 1344,
+  "steps": 30,
+  "cfg_scale": 7,
+  "seed": -1,
+  "sampler_name": "DPM++ 2M Karras"
 }
 
 Return ONLY valid JSON. No markdown fences.`;
