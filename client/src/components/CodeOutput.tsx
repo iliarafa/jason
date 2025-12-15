@@ -73,21 +73,22 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
   const [copied, setCopied] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(model === "midjourney" ? "command" : "json");
   const [expandedAttempts, setExpandedAttempts] = useState<Set<number>>(new Set());
+  const [editedJson, setEditedJson] = useState<string>("");
+  const [editedCommand, setEditedCommand] = useState<string>("");
 
   useEffect(() => {
     setViewMode(model === "midjourney" ? "command" : "json");
   }, [model]);
 
-  const getDisplayContent = (): string => {
-    if (!code) return "";
-    if (viewMode === "command" && model === "midjourney") {
-      return formatMidjourneyCommand(code);
+  useEffect(() => {
+    if (code) {
+      setEditedJson(code);
+      setEditedCommand(formatMidjourneyCommand(code));
     }
-    return code;
-  };
+  }, [code]);
 
   const handleCopy = async () => {
-    const textToCopy = getDisplayContent();
+    const textToCopy = viewMode === "command" ? editedCommand : editedJson;
     if (!textToCopy) return;
     await navigator.clipboard.writeText(textToCopy);
     setCopied(true);
@@ -105,8 +106,6 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
       return newSet;
     });
   };
-
-  const displayContent = getDisplayContent();
 
   return (
     <div className="flex flex-col h-full gap-4">
@@ -186,21 +185,24 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
             </div>
           </div>
         ) : viewMode === "command" ? (
-          <div className="flex-1 overflow-auto p-4">
-            <p className="text-sm font-mono text-foreground whitespace-pre-wrap break-words leading-relaxed" data-testid="text-output-command">
-              {displayContent}
-            </p>
+          <div className="flex-1 flex flex-col">
+            <textarea
+              value={editedCommand}
+              onChange={(e) => setEditedCommand(e.target.value)}
+              className="flex-1 w-full bg-transparent text-sm font-mono text-foreground resize-none p-4 focus:outline-none leading-relaxed"
+              spellCheck={false}
+              data-testid="textarea-output-command"
+            />
           </div>
         ) : (
-          <div className="flex-1 overflow-auto p-4">
-            <SyntaxHighlighter
-              language="json"
-              style={customStyle}
-              customStyle={{ background: "transparent", margin: 0, padding: 0 }}
-              data-testid="text-output-json"
-            >
-              {displayContent}
-            </SyntaxHighlighter>
+          <div className="flex-1 flex flex-col">
+            <textarea
+              value={editedJson}
+              onChange={(e) => setEditedJson(e.target.value)}
+              className="flex-1 w-full bg-transparent text-sm font-mono text-foreground resize-none p-4 focus:outline-none leading-relaxed"
+              spellCheck={false}
+              data-testid="textarea-output-json"
+            />
           </div>
         )}
       </div>
