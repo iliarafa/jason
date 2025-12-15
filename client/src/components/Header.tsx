@@ -33,7 +33,7 @@ export default function Header() {
           <div className="flex items-center justify-center w-9 h-9 rounded-md bg-primary text-primary-foreground">
             <Code2 className="w-5 h-5" />
           </div>
-          <h1 className="text-xl font-semibold">Speak JSON</h1>
+          <h1 className="text-xl font-semibold">JASON</h1>
         </div>
       </Link>
       <div className="flex items-center gap-2">
