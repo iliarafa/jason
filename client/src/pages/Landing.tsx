@@ -18,6 +18,9 @@ export default function Landing() {
             data-testid="link-speakjson"
           >JASON</span>
         </Link>
+        <span className="text-sm sm:text-base text-gray-500 -mt-4" data-testid="text-tagline">
+          your assistant director
+        </span>
       </div>
     </div>
   );
