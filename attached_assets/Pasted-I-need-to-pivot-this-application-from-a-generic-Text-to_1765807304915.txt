@@ -1,0 +1,25 @@
+I need to pivot this application from a generic "Text to JSON" tool into a specialized "Natural Language to AI Media Prompt" generator.
+
+The goal is to let users describe an image or video idea in plain English (e.g., "A cinematic cyberpunk street at night, vertical for TikTok"), and have the app output the specific structured JSON payloads required by tools like Stable Diffusion, Midjourney, and ComfyUI.
+
+Please make the following changes to the codebase:
+
+1. BACKEND / LLM LOGIC:
+   - Update the System Prompt to act as an expert "Prompt Engineer."
+   - It should parse user input into specific JSON schemas depending on the selected model.
+   - It must intelligently infer parameters like "aspect_ratio", "cfg_scale", "seed", "negative_prompt", and "steps" even if the user doesn't explicitly state them (e.g., "vertical" -> aspect_ratio: "9:16").
+   - Add a "Model Selector" logic (e.g., Standard SDXL, Midjourney, DALL-E 3, ComfyUI).
+
+2. FRONTEND / UI UPDATES:
+   - Rename the app title to "SpeakPrompt: AI Media Architect".
+   - Add a dropdown menu near the input to select the Target Model (SDXL, Midjourney, ComfyUI).
+   - Change the input placeholder to: "Describe your shot... e.g., 'Wide angle portrait of a wizard, 8k resolution, highly detailed'."
+   - If the output is JSON, format it with syntax highlighting.
+   - Add a "Copy" button that adapts to the format (e.g., for Midjourney, copy as a command string like `/imagine prompt:... --ar 16:9`; for SDXL, copy as a JSON object).
+
+3. SPECIFIC SCHEMAS TO SUPPORT:
+   - Schema A (Stable Diffusion): keys should include [prompt, negative_prompt, steps, sampler, seed, cfg_scale, width, height].
+   - Schema B (Midjourney): keys should include [prompt, parameters (ar, v, q, s)].
+   - Schema C (ComfyUI): Structure the output as a basic node graph JSON if possible, or a simplified parameter list.
+
+Refactor the code now to support this new workflow. Keep the design clean, modern, and dark-themed suitable for creative professionals.

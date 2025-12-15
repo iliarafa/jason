@@ -5,8 +5,8 @@ import CodeOutput from "@/components/CodeOutput";
 import PricingModal from "@/components/PricingModal";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Terminal, Code, Image } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Terminal } from "lucide-react";
 
 interface DebugInfo {
   total_attempts: number;
@@ -15,7 +15,14 @@ interface DebugInfo {
 }
 
 type LoadingPhase = "idle" | "drafting" | "critiquing" | "refining" | "complete";
-type Mode = "standard" | "midjourney";
+type ModelType = "sdxl" | "midjourney" | "dalle3" | "comfyui";
+
+const modelLabels: Record<ModelType, string> = {
+  sdxl: "Stable Diffusion XL",
+  midjourney: "Midjourney",
+  dalle3: "DALL-E 3",
+  comfyui: "ComfyUI",
+};
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
@@ -24,7 +31,7 @@ export default function Home() {
   const [debugMode, setDebugMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState<LoadingPhase>("idle");
-  const [mode, setMode] = useState<Mode>("standard");
+  const [model, setModel] = useState<ModelType>("sdxl");
   const [showPricingModal, setShowPricingModal] = useState(false);
   const [usageLimitMessage, setUsageLimitMessage] = useState<string | undefined>();
 
@@ -55,7 +62,7 @@ export default function Home() {
       const response = await fetch("/api/convert", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, mode }),
+        body: JSON.stringify({ prompt, model }),
       });
       
       if (response.status === 402) {
@@ -89,27 +96,29 @@ export default function Home() {
         <div className="border-b border-border/50 bg-card/30">
           <div className="max-w-7xl mx-auto px-6 py-4">
             <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-2 bg-muted rounded-lg p-1">
-                <Button
-                  variant={mode === "standard" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setMode("standard")}
-                  className="gap-2"
-                  data-testid="button-mode-standard"
-                >
-                  <Code className="w-4 h-4" />
-                  Developer Mode
-                </Button>
-                <Button
-                  variant={mode === "midjourney" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setMode("midjourney")}
-                  className="gap-2"
-                  data-testid="button-mode-midjourney"
-                >
-                  <Image className="w-4 h-4" />
-                  Creative Mode
-                </Button>
+              <div className="flex items-center gap-3">
+                <Label htmlFor="model-select" className="text-sm text-muted-foreground">
+                  Target Model
+                </Label>
+                <Select value={model} onValueChange={(value) => setModel(value as ModelType)}>
+                  <SelectTrigger id="model-select" className="w-[200px]" data-testid="select-model">
+                    <SelectValue placeholder="Select model" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sdxl" data-testid="option-sdxl">
+                      {modelLabels.sdxl}
+                    </SelectItem>
+                    <SelectItem value="midjourney" data-testid="option-midjourney">
+                      {modelLabels.midjourney}
+                    </SelectItem>
+                    <SelectItem value="dalle3" data-testid="option-dalle3">
+                      {modelLabels.dalle3}
+                    </SelectItem>
+                    <SelectItem value="comfyui" data-testid="option-comfyui">
+                      {modelLabels.comfyui}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex items-center gap-3 bg-muted/50 rounded-full px-4 py-2">
                 <Terminal className="w-4 h-4 text-muted-foreground" />
@@ -135,7 +144,7 @@ export default function Home() {
                 onChange={setPrompt}
                 onConvert={handleConvert}
                 isLoading={isLoading}
-                mode={mode}
+                model={model}
               />
             </div>
             <div className="flex flex-col min-h-[500px] lg:min-h-0 lg:h-[calc(100vh-220px)]">
@@ -145,6 +154,7 @@ export default function Home() {
                 loadingPhase={loadingPhase}
                 debugMode={debugMode}
                 debugInfo={debugInfo}
+                model={model}
               />
             </div>
           </div>

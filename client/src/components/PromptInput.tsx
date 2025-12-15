@@ -2,26 +2,32 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Loader2, Zap, X } from "lucide-react";
 
-type Mode = "standard" | "midjourney";
+type ModelType = "sdxl" | "midjourney" | "dalle3" | "comfyui";
 
 interface PromptInputProps {
   value: string;
   onChange: (value: string) => void;
   onConvert: () => void;
   isLoading: boolean;
-  mode: Mode;
+  model: ModelType;
 }
 
-const placeholders: Record<Mode, string> = {
-  standard: `Describe your prompt for an AI system...
+const placeholders: Record<ModelType, string> = {
+  sdxl: `Describe your image concept...
 
-Example: Check if it will snow this weekend and if I need snow tires. Don't reference the Weather Channel.`,
-  midjourney: `Describe your artistic concept...
+Example: A cyberpunk street at night, vertical for TikTok, neon lights, rain-slicked pavement`,
+  midjourney: `Describe your artistic vision...
 
-Example: A futuristic city made of crystal, neon lighting, cinematic style, shot on 35mm lens.`,
+Example: Wide angle portrait of a wizard, 8k resolution, highly detailed, cinematic lighting`,
+  dalle3: `Describe what you want to create...
+
+Example: A serene Japanese garden at sunset, vertical orientation, photorealistic style`,
+  comfyui: `Describe your scene...
+
+Example: Fantasy castle on a cliff, dramatic lighting, cinematic composition, stormy sky`,
 };
 
-export default function PromptInput({ value, onChange, onConvert, isLoading, mode }: PromptInputProps) {
+export default function PromptInput({ value, onChange, onConvert, isLoading, model }: PromptInputProps) {
   const characterCount = value.length;
   const maxCharacters = 2000;
 
@@ -38,7 +44,7 @@ export default function PromptInput({ value, onChange, onConvert, isLoading, mod
     <div className="flex flex-col h-full gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-          {mode === "midjourney" ? "Image Idea" : "Input"}
+          Image Concept
         </h2>
         <span className="text-xs text-muted-foreground font-mono">
           {characterCount}/{maxCharacters}
@@ -46,7 +52,7 @@ export default function PromptInput({ value, onChange, onConvert, isLoading, mod
       </div>
       <div className="relative flex-1">
         <Textarea
-          placeholder={placeholders[mode]}
+          placeholder={placeholders[model]}
           className="h-full min-h-[200px] resize-none font-mono text-sm bg-card border-border/50 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all duration-200"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -65,12 +71,12 @@ export default function PromptInput({ value, onChange, onConvert, isLoading, mod
           {isLoading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Processing...
+              Generating...
             </>
           ) : (
             <>
               <Zap className="w-4 h-4" />
-              {mode === "midjourney" ? "Generate Image Prompt" : "Generate Structure"}
+              Generate Prompt
             </>
           )}
         </Button>

@@ -12,6 +12,7 @@ interface DebugInfo {
 }
 
 type LoadingPhase = "idle" | "drafting" | "critiquing" | "refining" | "complete";
+type ModelType = "sdxl" | "midjourney" | "dalle3" | "comfyui";
 
 interface CodeOutputProps {
   code: string | null;
@@ -19,11 +20,12 @@ interface CodeOutputProps {
   loadingPhase?: LoadingPhase;
   debugMode?: boolean;
   debugInfo?: DebugInfo | null;
+  model?: ModelType;
 }
 
 const phaseMessages: Record<LoadingPhase, string> = {
   idle: "",
-  drafting: "Drafting structure...",
+  drafting: "Drafting prompt...",
   critiquing: "Critiquing output...",
   refining: "Refining result...",
   complete: "Complete",
@@ -45,13 +47,40 @@ const customStyle = {
   },
 };
 
-export default function CodeOutput({ code, isLoading, loadingPhase = "idle", debugMode, debugInfo }: CodeOutputProps) {
+function formatMidjourneyCommand(jsonStr: string): string {
+  try {
+    const data = JSON.parse(jsonStr);
+    const { prompt, parameters } = data;
+    
+    if (!prompt || !parameters) return jsonStr;
+    
+    let command = `/imagine prompt:${prompt}`;
+    
+    if (parameters.ar) command += ` --ar ${parameters.ar}`;
+    if (parameters.v) command += ` --v ${parameters.v}`;
+    if (parameters.q) command += ` --q ${parameters.q}`;
+    if (parameters.s) command += ` --s ${parameters.s}`;
+    if (parameters.c) command += ` --c ${parameters.c}`;
+    
+    return command;
+  } catch {
+    return jsonStr;
+  }
+}
+
+export default function CodeOutput({ code, isLoading, loadingPhase = "idle", debugMode, debugInfo, model = "sdxl" }: CodeOutputProps) {
   const [copied, setCopied] = useState(false);
   const [expandedAttempts, setExpandedAttempts] = useState<Set<number>>(new Set());
 
   const handleCopy = async () => {
     if (!code) return;
-    await navigator.clipboard.writeText(code);
+    
+    let textToCopy = code;
+    if (model === "midjourney") {
+      textToCopy = formatMidjourneyCommand(code);
+    }
+    
+    await navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -66,6 +95,12 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
       }
       return newSet;
     });
+  };
+
+  const getCopyButtonText = () => {
+    if (copied) return "Copied";
+    if (model === "midjourney") return "Copy Command";
+    return "Copy JSON";
   };
 
   return (
@@ -83,12 +118,12 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
             {copied ? (
               <>
                 <Check className="w-3 h-3" />
-                Copied
+                {getCopyButtonText()}
               </>
             ) : (
               <>
                 <Copy className="w-3 h-3" />
-                Copy
+                {getCopyButtonText()}
               </>
             )}
           </Button>
@@ -121,7 +156,7 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
             <div className="flex flex-col items-center gap-3 text-muted-foreground">
               <Code2 className="w-10 h-10 opacity-30" />
               <p className="text-sm text-center opacity-60">
-                Your structured dictionary will appear here
+                Your AI prompt payload will appear here
               </p>
             </div>
           </div>
@@ -138,6 +173,12 @@ export default function CodeOutput({ code, isLoading, loadingPhase = "idle", deb
           </div>
         )}
       </div>
+
+      {code && !isLoading && model === "midjourney" && (
+        <div className="text-xs text-muted-foreground bg-muted/30 rounded-md px-3 py-2">
+          Copy will format as Midjourney command: <code className="text-primary font-mono">/imagine prompt:...</code>
+        </div>
+      )}
 
       <AnimatePresence>
         {debugMode && debugInfo && (

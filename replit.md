@@ -1,8 +1,8 @@
-# Speak JSON
+# AI Media Prompt Generator
 
 ## Overview
 
-A developer tool that converts natural language prompts into structured JSON using AI. Users enter casual prompts and receive formatted JSON output with dynamically generated keys that capture the prompt's intent. The app uses a self-correcting AI agent that validates and refines its output.
+A tool that transforms natural language descriptions into structured JSON payloads for AI image generators (SDXL, Midjourney, DALL-E 3, ComfyUI). Users describe their image concept and receive model-specific parameters with intelligent inference (e.g., "vertical for TikTok" becomes 9:16 aspect ratio). The app uses a self-correcting AI agent that validates and refines its output.
 
 ## User Preferences
 
@@ -26,33 +26,38 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express
 - **Language**: TypeScript (ESM modules)
 - **API Structure**: RESTful endpoints under `/api/` prefix
-- **Key Endpoint**: `POST /api/convert` - accepts natural language prompt, returns structured dictionary with debug info
+- **Key Endpoint**: `POST /api/convert` - accepts prompt and model, returns structured JSON with debug info
 - **Build Process**: esbuild for server bundling, Vite for client
 
-### AI Integration (Unified Claude Architecture)
-- **All Modes**: Anthropic Claude (claude-sonnet-4-5) for both Developer Mode and Creative Mode
-- **Developer Mode**: Prompt-engineering focus with structured keys (identity, task, objective, constraints, output_format, specifications)
-- **Creative Mode**: Image prompt schema with keys (subject, medium, style, lighting, color_palette, composition)
+### AI Integration (Model-Specific Prompts)
+- **AI Provider**: Anthropic Claude (claude-sonnet-4-5) for all models
+- **Supported Models**: sdxl, midjourney, dalle3, comfyui
+- **Model-Specific System Prompts**: Each model has a dedicated system prompt with:
+  - SDXL: prompt, negative_prompt, steps, sampler, seed, cfg_scale, width, height
+  - Midjourney: prompt, parameters (ar, v, q, s, c)
+  - DALL-E 3: prompt, size, quality, style
+  - ComfyUI: positive_prompt, negative_prompt, checkpoint, sampler, latent_image, seed
+- **Intelligent Inference**: Phrases like "vertical", "TikTok", "cinematic" auto-map to aspect ratios
 - **Pattern**: LangGraph StateGraph with self-correcting reflexion loop
-- **Architecture**: Generator node creates JSON, Critic node validates and provides feedback
-- **JSON Extraction**: Claude responses are parsed for JSON (extracts from markdown code blocks if present)
 - **Max Retries**: 3 attempts before returning best result
-- **Configuration**: 
-  - Anthropic: `AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`
 
 ### LangGraph Implementation
 The backend uses LangGraph to implement a self-correcting agent:
-1. **Generator Node**: Creates/refines JSON structure from natural language
-2. **Critic Node**: Validates output, provides constructive feedback
+1. **Generator Node**: Creates/refines JSON structure using model-specific system prompt
+2. **Critic Node**: Validates output for schema compliance and quality
 3. **Conditional Edge**: Loops back to Generator if not satisfactory (max 3 attempts)
 4. **State Tracking**: Maintains attempt history for debugging
 
 ### Debug Mode
-- Frontend toggle to enable debug mode
+- Frontend toggle to enable debug mode ("Show Internals")
 - Shows self-correction process including:
   - Total attempts count
   - Satisfactory status
   - Per-attempt output and critic feedback
+
+### Smart Copy Feature
+- Midjourney: Copies as `/imagine prompt:... --ar 16:9 --v 6.1` command format
+- Other models: Copies as JSON
 
 ### Metered Usage System
 - **Free Limit**: 2 generations per IP address
@@ -72,10 +77,10 @@ The backend uses LangGraph to implement a self-correcting agent:
 client/           # React frontend
   src/
     components/   # UI components (Header, Footer, PromptInput, CodeOutput)
-    pages/        # Page components (Home, Docs, not-found)
+    pages/        # Page components (Home, Documentation, not-found)
     lib/          # Utilities and query client
 server/           # Express backend
-  routes.ts       # API endpoints with LangGraph agent
+  routes.ts       # API endpoints with LangGraph agent and model-specific prompts
   storage.ts      # Data access layer
 shared/           # Shared types and schemas
   schema.ts       # Drizzle database schema
@@ -84,7 +89,7 @@ shared/           # Shared types and schemas
 ## External Dependencies
 
 ### AI Services
-- **Anthropic API**: Used for ALL modes (Developer Mode and Creative Mode) with Claude claude-sonnet-4-5 model. Uses Replit AI Integrations (no API key required, billed to Replit credits). Environment variables: `AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`.
+- **Anthropic API**: Used for all models with Claude claude-sonnet-4-5. Uses Replit AI Integrations (no API key required, billed to Replit credits). Environment variables: `AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`.
 
 ### Database
 - **PostgreSQL**: Configured via `DATABASE_URL` environment variable. Drizzle ORM handles schema migrations.
@@ -92,7 +97,7 @@ shared/           # Shared types and schemas
 ### Key NPM Packages
 - `@langchain/langgraph`: LangGraph for stateful agent workflows
 - `@langchain/core`: Core LangChain utilities
-- `openai`: OpenAI API client with JSON mode support
+- `@anthropic-ai/sdk`: Anthropic Claude API client
 - `drizzle-orm` / `drizzle-kit`: Database ORM and migration tooling
 - `@tanstack/react-query`: Async state management
 - `@radix-ui/*`: Headless UI primitives for shadcn/ui
@@ -104,6 +109,7 @@ shared/           # Shared types and schemas
 ```json
 {
   "structured": { ... },
+  "model": "sdxl",
   "debug": {
     "total_attempts": 1,
     "is_satisfactory": true,
@@ -111,7 +117,7 @@ shared/           # Shared types and schemas
       {
         "attempt": 1,
         "output": "{ ... }",
-        "feedback": "The dictionary is satisfactory..."
+        "feedback": "The payload is satisfactory..."
       }
     ]
   }

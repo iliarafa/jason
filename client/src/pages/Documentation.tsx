@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowLeft, Sparkles, AlertTriangle, Workflow, Layers, Braces, Code, Palette, CheckCircle, Globe } from "lucide-react";
+import { ArrowLeft, Sparkles, AlertTriangle, Workflow, Layers, Braces, CheckCircle, Globe, Image } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -14,17 +14,17 @@ export default function Documentation() {
             <Link href="/app">
               <Button variant="ghost" className="gap-2" data-testid="link-back-home">
                 <ArrowLeft className="w-4 h-4" />
-                Back to Converter
+                Back to Generator
               </Button>
             </Link>
           </div>
 
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold tracking-tight mb-3" data-testid="text-page-title">
-              Speak JSON
+              AI Media Prompt Generator
             </h1>
             <p className="text-gray-500 dark:text-muted-foreground text-lg" data-testid="text-subtitle">
-              The Bridge Between Human Chaos and Machine Order.
+              Transform natural language into structured prompts for AI image generators.
             </p>
           </div>
 
@@ -35,10 +35,10 @@ export default function Documentation() {
             </div>
             <div className="bg-white dark:bg-card rounded-xl shadow-sm p-8">
               <p className="text-gray-600 dark:text-muted-foreground leading-relaxed mb-4" data-testid="text-problem-1">
-                Whether you're engineering code or art, unstructured conversational output can hinder automation—a bug in workflows needing precision.
+                AI image generators like SDXL, Midjourney, DALL-E 3, and ComfyUI each have unique parameters and prompt structures. Getting these right can mean the difference between a mediocre result and stunning artwork.
               </p>
               <p className="text-gray-600 dark:text-muted-foreground leading-relaxed" data-testid="text-problem-2">
-                A paragraph of free-form text can't be easily piped into an API or provide the exact parameter control required for tasks like professional image generation. Speak JSON guides Large Language Models toward structured, actionable outputs like JSON specs, ditching narrative prose when it suits your needs—be it a database entry or a detailed Midjourney prompt.
+                Our tool intelligently infers aspect ratios from phrases like "vertical for TikTok", quality settings from "8K resolution", and model-specific parameters from your natural language description. No more memorizing parameter syntax.
               </p>
             </div>
           </section>
@@ -53,22 +53,22 @@ export default function Documentation() {
                 <div className="flex gap-4">
                   <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm bg-[#7be382] text-white">1</div>
                   <div>
-                    <h3 className="font-semibold mb-1">Natural Language Input</h3>
-                    <p className="text-gray-600 dark:text-muted-foreground">Users provide unstructured queries in natural language.</p>
+                    <h3 className="font-semibold mb-1">Describe Your Vision</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">Write a natural language description of the image you want to create.</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
                   <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm bg-[#7be382] text-white">2</div>
                   <div>
-                    <h3 className="font-semibold mb-1">Intent Detection and Schema Enforcement</h3>
-                    <p className="text-gray-600 dark:text-muted-foreground">The engine parses the input to detect user intent and applies a rigorous schema to impose structured formatting.</p>
+                    <h3 className="font-semibold mb-1">AI-Powered Parameter Inference</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">Our engine detects intent and intelligently maps phrases like "cinematic" to widescreen aspect ratios and "highly detailed" to higher step counts.</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
                   <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm bg-[#7be382] text-white">3</div>
                   <div>
-                    <h3 className="font-semibold mb-1">Validated JSON Output</h3>
-                    <p className="text-gray-600 dark:text-muted-foreground">Users receive a schema-compliant JSON object, validated for integrity and ready for programmatic execution or integration.</p>
+                    <h3 className="font-semibold mb-1">Ready-to-Use Output</h3>
+                    <p className="text-gray-600 dark:text-muted-foreground">Get a complete JSON payload or formatted command ready to paste into your AI tool of choice.</p>
                   </div>
                 </div>
               </div>
@@ -78,42 +78,72 @@ export default function Documentation() {
           <section className="mb-12">
             <div className="flex items-center gap-2 mb-4">
               <Layers className="w-5 h-5 text-[#7be382]" />
-              <h2 className="text-xl font-semibold">Two Powerful Modes</h2>
+              <h2 className="text-xl font-semibold">Supported Models</h2>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6 h-full">
                 <div className="flex items-center gap-2 mb-3">
-                  <Code className="w-5 h-5 text-[#7be382]" />
-                  <h3 className="font-semibold">Mode A: For Developers</h3>
+                  <Image className="w-5 h-5 text-[#7be382]" />
+                  <h3 className="font-semibold">Stable Diffusion XL</h3>
                 </div>
-                <p className="text-gray-600 dark:text-muted-foreground mb-4">Turn messy text into API-ready code for CRMs and automation.</p>
+                <p className="text-gray-600 dark:text-muted-foreground mb-4">Full control over prompts, negative prompts, steps, sampler, and resolution.</p>
                 <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
 {`{
-  "identity": "Weather advisor",
-  "task": "Check weekend forecast",
-  "objective": "Determine snow tire need",
-  "constraints": ["No Weather Channel"],
-  "output_format": "Brief summary"
+  "prompt": "cyberpunk street...",
+  "negative_prompt": "blurry...",
+  "steps": 30,
+  "sampler": "DPM++ 2M Karras",
+  "width": 768, "height": 1344
 }`}
                 </div>
               </div>
               <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6 h-full">
                 <div className="flex items-center gap-2 mb-3">
-                  <Palette className="w-5 h-5 text-[#7be382]" />
-                  <h3 className="font-semibold">Mode B: For Artists</h3>
+                  <Image className="w-5 h-5 text-[#7be382]" />
+                  <h3 className="font-semibold">Midjourney</h3>
                 </div>
                 <p className="text-gray-600 dark:text-muted-foreground mb-4">
-                  Turn ideas into attribute-rich prompts for Midjourney & DALL-E.
+                  Generate prompts with parameters. Copy formats as /imagine command.
                 </p>
                 <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
 {`{
-  "subject": "Tiny astronaut in moss forest",
-  "style": ["Macro", "Photorealistic"],
-  "technical": {
-    "lighting": "God rays",
-    "lens": "35mm",
-    "f_stop": "f/1.8"
+  "prompt": "wizard portrait...",
+  "parameters": {
+    "ar": "16:9", "v": "6.1",
+    "q": 2, "s": 150
   }
+}`}
+                </div>
+              </div>
+              <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6 h-full">
+                <div className="flex items-center gap-2 mb-3">
+                  <Image className="w-5 h-5 text-[#7be382]" />
+                  <h3 className="font-semibold">DALL-E 3</h3>
+                </div>
+                <p className="text-gray-600 dark:text-muted-foreground mb-4">OpenAI API-ready payloads with size, quality, and style settings.</p>
+                <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
+{`{
+  "prompt": "Japanese garden...",
+  "size": "1024x1792",
+  "quality": "hd",
+  "style": "natural"
+}`}
+                </div>
+              </div>
+              <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6 h-full">
+                <div className="flex items-center gap-2 mb-3">
+                  <Image className="w-5 h-5 text-[#7be382]" />
+                  <h3 className="font-semibold">ComfyUI</h3>
+                </div>
+                <p className="text-gray-600 dark:text-muted-foreground mb-4">
+                  Node-based workflow parameters including sampler and latent settings.
+                </p>
+                <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
+{`{
+  "positive_prompt": "castle...",
+  "checkpoint": "juggernautXL",
+  "sampler": { ... },
+  "latent_image": { ... }
 }`}
                 </div>
               </div>
@@ -123,34 +153,34 @@ export default function Documentation() {
           <section className="mb-12">
             <div className="flex items-center gap-2 mb-4">
               <Braces className="w-5 h-5 text-[#7be382]" />
-              <h2 className="text-xl font-semibold">Capabilities</h2>
+              <h2 className="text-xl font-semibold">Intelligent Features</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-white dark:bg-card rounded-lg shadow-sm p-6">
                 <div className="flex items-center gap-2 mb-2">
                   <CheckCircle className="w-4 h-4 text-[#7be382]" />
-                  <h3 className="font-semibold">Strict Schema</h3>
+                  <h3 className="font-semibold">Smart Inference</h3>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-muted-foreground">
-                  Ensures integers are integers, not strings.
+                  "Vertical for TikTok" becomes 9:16 aspect ratio automatically.
                 </p>
               </div>
               <div className="bg-white dark:bg-card rounded-lg shadow-sm p-6">
                 <div className="flex items-center gap-2 mb-2">
                   <Braces className="w-4 h-4 text-[#7be382]" />
-                  <h3 className="font-semibold">Nested Logic</h3>
+                  <h3 className="font-semibold">Self-Correcting</h3>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-muted-foreground">
-                  Handles complex lists and sub-objects.
+                  AI critic validates and refines output for quality.
                 </p>
               </div>
               <div className="bg-white dark:bg-card rounded-lg shadow-sm p-6">
                 <div className="flex items-center gap-2 mb-2">
                   <Globe className="w-4 h-4 text-[#7be382]" />
-                  <h3 className="font-semibold">Universal Translator</h3>
+                  <h3 className="font-semibold">Format-Aware Copy</h3>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-muted-foreground">
-                  Works with broken English or any language.
+                  Midjourney copies as /imagine command. Others copy as JSON.
                 </p>
               </div>
             </div>
@@ -161,10 +191,10 @@ export default function Documentation() {
               <Button 
                 size="lg" 
                 className="px-10 py-6 text-lg gap-2 bg-[#7be382] hover:bg-[#6bd372] text-white" 
-                data-testid="button-start-structuring"
+                data-testid="button-start-generating"
               >
                 <Sparkles className="w-5 h-5" />
-                Start Structuring Now
+                Start Generating Prompts
               </Button>
             </Link>
           </div>

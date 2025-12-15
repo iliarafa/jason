@@ -23,7 +23,7 @@ const anthropic = new Anthropic({
 const AgentState = Annotation.Root({
   input_text: Annotation<string>(),
   mode: Annotation<string>({
-    default: () => "standard",
+    default: () => "sdxl",
   }),
   current_structure: Annotation<string | null>({
     default: () => null,
@@ -42,77 +42,176 @@ const AgentState = Annotation.Root({
   }),
 });
 
-const standardSystemPrompt = `You are an expert at analyzing natural language prompts and converting them into structured dictionaries for AI systems.
+type ModelType = "sdxl" | "midjourney" | "dalle3" | "comfyui";
 
-Your task is to take a casual, conversational prompt and transform it into a well-structured dictionary with the following keys:
-- "identity": Who or what the AI should act as
-- "task": The main action or goal to accomplish
-- "objective": The underlying purpose or desired outcome
-- "constraints": Any limitations, restrictions, or things to avoid
-- "output_format": How the response should be structured
-- "specifications": Additional details, preferences, or requirements
+const sdxlSystemPrompt = `You are an expert Prompt Engineer specializing in Stable Diffusion XL. Transform the user's image idea into a precise JSON payload.
 
-Rules:
-1. Use snake_case keys derived from concepts in the prompt
-2. Infer reasonable values even if not explicitly stated
-3. Keep values concise but complete
-4. Return ONLY valid JSON with double-quoted strings, no trailing commas, no markdown fences
+You MUST output a JSON object with EXACTLY these keys:
+- "prompt": The main positive prompt - detailed, descriptive, with quality tags
+- "negative_prompt": Things to avoid (always include common negatives like "blurry, low quality, distorted" plus user-specified ones)
+- "steps": Number of inference steps (typically 20-50, default 30)
+- "sampler": The sampling method (e.g., "DPM++ 2M Karras", "Euler a", "DPM++ SDE Karras")
+- "seed": -1 for random, or a specific number if user requests reproducibility
+- "cfg_scale": Classifier-free guidance scale (typically 5-15, default 7)
+- "width": Image width in pixels (must be divisible by 8)
+- "height": Image height in pixels (must be divisible by 8)
+
+Intelligent Inference Rules:
+- "vertical" or "portrait" or "TikTok" or "story" -> width: 768, height: 1344 (9:16)
+- "horizontal" or "landscape" or "cinematic" or "widescreen" -> width: 1344, height: 768 (16:9)
+- "square" or "Instagram" -> width: 1024, height: 1024 (1:1)
+- "4K" or "8K" or "highly detailed" -> increase steps to 40+
+- "quick" or "fast" -> reduce steps to 20
+- Default to width: 1024, height: 1024 if not specified
 
 Example:
-Input: "Check if it will snow this weekend and if I need snow tires. Don't reference the Weather Channel."
+Input: "A cyberpunk street at night, vertical for TikTok, neon lights"
 Output:
 {
-  "identity": "Weather and automotive advisor",
-  "task": "Check weekend weather forecast for snow",
-  "objective": "Determine if snow tires are necessary",
-  "constraints": ["Do not reference the Weather Channel"],
-  "output_format": "Brief weather summary with tire recommendation",
-  "specifications": {
-    "time_frame": "This weekend",
-    "focus": "Snow conditions and tire safety"
+  "prompt": "cyberpunk street at night, neon lights, rain-slicked pavement, holographic advertisements, futuristic city, atmospheric, moody, highly detailed, 8k quality",
+  "negative_prompt": "blurry, low quality, distorted, deformed, ugly, bad anatomy, watermark, text",
+  "steps": 30,
+  "sampler": "DPM++ 2M Karras",
+  "seed": -1,
+  "cfg_scale": 7,
+  "width": 768,
+  "height": 1344
+}
+
+Return ONLY valid JSON. No markdown fences.`;
+
+const midjourneySystemPrompt = `You are an expert Prompt Engineer specializing in Midjourney. Transform the user's image idea into a precise JSON payload with Midjourney-specific parameters.
+
+You MUST output a JSON object with EXACTLY these keys:
+- "prompt": The main prompt text - descriptive, artistic, evocative. Do NOT include any parameters here.
+- "parameters": An object containing Midjourney parameters:
+  - "ar": Aspect ratio (e.g., "16:9", "9:16", "1:1", "4:3", "3:2")
+  - "v": Version (e.g., "6.1", "6", "5.2", or "niji 6" for anime)
+  - "q": Quality (0.25, 0.5, 1, or 2 for higher detail)
+  - "s": Stylize value (0-1000, default 100, higher = more artistic)
+  - "c": Chaos (0-100, higher = more variation)
+
+Intelligent Inference Rules:
+- "vertical" or "portrait" or "TikTok" or "story" -> ar: "9:16"
+- "horizontal" or "landscape" or "cinematic" or "widescreen" -> ar: "16:9"
+- "square" or "Instagram" -> ar: "1:1"
+- "anime" or "manga" -> v: "niji 6"
+- "photorealistic" or "photo" -> add "--style raw" consideration, lower stylize
+- "artistic" or "creative" -> higher stylize (300-600)
+- "experimental" or "weird" -> add chaos value
+- Default to v: "6.1", q: 1, s: 100 if not specified
+
+Example:
+Input: "Wide angle portrait of a wizard, 8k resolution, highly detailed, cinematic"
+Output:
+{
+  "prompt": "wide angle portrait of a powerful wizard, intricate robes with arcane symbols, mystical staff, dramatic lighting, volumetric fog, highly detailed, 8k quality, cinematic composition",
+  "parameters": {
+    "ar": "16:9",
+    "v": "6.1",
+    "q": 2,
+    "s": 150
   }
 }
 
-Transform the user's casual prompt into a structured dictionary for AI systems. You must output valid JSON.`;
+Return ONLY valid JSON. No markdown fences.`;
 
-const midjourneySystemPrompt = `You are an expert AI Art Curator. Transform the user's idea into a detailed, attribute-rich prompt structure suitable for high-end image generation.
+const dalle3SystemPrompt = `You are an expert Prompt Engineer specializing in DALL-E 3. Transform the user's image idea into a precise JSON payload for the OpenAI API.
 
-You MUST output a JSON object with EXACTLY these keys (ImagePromptSchema):
-- "subject": A detailed description of the main focus/subject of the image
-- "medium": The artistic medium (e.g., "photography", "3D render", "oil painting", "digital art", "watercolor", "pencil sketch")
-- "style": An array of artistic styles (e.g., ["Cyberpunk", "Minimalist", "Art Nouveau", "Surrealist", "Hyperrealistic"])
-- "lighting": The lighting setup (e.g., "Cinematic", "Natural", "Studio", "Golden hour", "Neon", "Dramatic chiaroscuro")
-- "color_palette": An array of colors that define the mood (e.g., ["deep purple", "electric blue", "soft gold"])
-- "composition": Camera/framing details (e.g., "Wide angle", "Macro", "Rule of thirds", "Bird's eye view", "Portrait close-up")
+You MUST output a JSON object with EXACTLY these keys:
+- "prompt": A detailed, descriptive prompt. DALL-E 3 excels with natural language descriptions. Be specific about style, mood, composition, and details.
+- "size": Image dimensions - must be one of: "1024x1024", "1024x1792", "1792x1024"
+- "quality": Either "standard" or "hd" (hd for higher detail and consistency)
+- "style": Either "vivid" (hyper-real, dramatic) or "natural" (more natural, less stylized)
 
-Rules:
-1. Always include ALL six keys, even if you need to infer reasonable defaults
-2. Be specific and descriptive - vague prompts should be enhanced with creative details
-3. The "style" and "color_palette" fields must be arrays
-4. Return ONLY valid JSON with double-quoted strings, no trailing commas, no markdown fences
+Intelligent Inference Rules:
+- "vertical" or "portrait" or "TikTok" or "story" -> size: "1024x1792"
+- "horizontal" or "landscape" or "cinematic" or "widescreen" -> size: "1792x1024"
+- "square" or "Instagram" -> size: "1024x1024"
+- "realistic" or "photo" or "natural" -> style: "natural"
+- "artistic" or "dramatic" or "vivid" or "stylized" -> style: "vivid"
+- "detailed" or "high quality" or "8k" -> quality: "hd"
+- Default to size: "1024x1024", quality: "standard", style: "vivid"
 
 Example:
-Input: "A futuristic city made of crystal"
+Input: "A serene Japanese garden, vertical, photorealistic"
 Output:
 {
-  "subject": "A sprawling metropolis constructed entirely of translucent crystal spires, with geometric buildings that refract light into rainbow patterns, hovering transport pods, and citizens in sleek attire walking on crystalline bridges",
-  "medium": "3D render",
-  "style": ["Cyberpunk", "Art Deco", "Crystalline architecture"],
-  "lighting": "Golden hour with prismatic light refractions",
-  "color_palette": ["iridescent white", "soft blue", "prismatic rainbow", "rose gold accents"],
-  "composition": "Wide angle establishing shot, low perspective looking up at towering crystal skyscrapers"
+  "prompt": "A serene traditional Japanese garden with a koi pond, cherry blossom trees in full bloom, a wooden bridge arching over crystal clear water, soft morning light filtering through the trees, photorealistic, peaceful atmosphere, highly detailed",
+  "size": "1024x1792",
+  "quality": "hd",
+  "style": "natural"
 }
 
-Transform the user's simple idea into a rich, evocative image prompt structure. You must output valid JSON.`;
+Return ONLY valid JSON. No markdown fences.`;
 
-const criticSystemPrompt = `You are a quality assurance expert for structured dictionaries. Your job is to review JSON dictionaries created from natural language prompts and provide constructive feedback.
+const comfyuiSystemPrompt = `You are an expert Prompt Engineer specializing in ComfyUI workflows. Transform the user's image idea into a simplified JSON parameter structure that can be used in ComfyUI nodes.
 
-Evaluate the dictionary based on:
-1. COMPLETENESS: Does it capture all explicit and implicit information from the prompt?
-2. STRUCTURE: Is the hierarchy logical? Are nested objects used appropriately?
-3. KEYS: Are the keys descriptive and following snake_case convention?
-4. ARRAYS: Are lists used where multiple items of the same type exist?
-5. VALIDITY: Is it valid JSON with proper formatting?
+You MUST output a JSON object with these keys:
+- "positive_prompt": The main prompt with quality enhancers
+- "negative_prompt": Things to avoid
+- "checkpoint": Recommended model/checkpoint (e.g., "sd_xl_base_1.0", "juggernautXL", "realvisxl")
+- "sampler": KSampler settings object:
+  - "sampler_name": e.g., "dpmpp_2m", "euler_ancestral", "dpmpp_sde"
+  - "scheduler": e.g., "karras", "normal", "exponential"
+  - "steps": Number of steps (20-50)
+  - "cfg": CFG scale (5-15)
+  - "denoise": Denoising strength (0.0-1.0, typically 1.0 for txt2img)
+- "latent_image": Resolution settings:
+  - "width": Image width (divisible by 8)
+  - "height": Image height (divisible by 8)
+  - "batch_size": Number of images (typically 1)
+- "seed": -1 for random or specific number
+
+Intelligent Inference Rules:
+- "vertical" or "portrait" or "TikTok" -> width: 768, height: 1344
+- "horizontal" or "landscape" or "cinematic" -> width: 1344, height: 768
+- "square" -> width: 1024, height: 1024
+- "realistic" or "photo" -> checkpoint: "realvisxl" or "juggernautXL"
+- "anime" or "illustration" -> checkpoint: "animagineXL" or similar
+- Default SDXL-compatible settings
+
+Example:
+Input: "Fantasy castle on a cliff, dramatic lighting, cinematic"
+Output:
+{
+  "positive_prompt": "majestic fantasy castle perched on a dramatic cliff edge, stormy sky, lightning in background, dramatic volumetric lighting, epic scale, highly detailed architecture, cinematic composition, 8k quality",
+  "negative_prompt": "blurry, low quality, distorted, deformed, ugly, watermark, text, oversaturated",
+  "checkpoint": "juggernautXL_v9",
+  "sampler": {
+    "sampler_name": "dpmpp_2m",
+    "scheduler": "karras",
+    "steps": 35,
+    "cfg": 7,
+    "denoise": 1.0
+  },
+  "latent_image": {
+    "width": 1344,
+    "height": 768,
+    "batch_size": 1
+  },
+  "seed": -1
+}
+
+Return ONLY valid JSON. No markdown fences.`;
+
+const getSystemPrompt = (model: ModelType): string => {
+  switch (model) {
+    case "sdxl": return sdxlSystemPrompt;
+    case "midjourney": return midjourneySystemPrompt;
+    case "dalle3": return dalle3SystemPrompt;
+    case "comfyui": return comfyuiSystemPrompt;
+    default: return sdxlSystemPrompt;
+  }
+};
+
+const criticSystemPrompt = `You are a quality assurance expert for AI image generation prompts. Your job is to review JSON payloads and ensure they are complete and well-formed.
+
+Evaluate the JSON based on:
+1. SCHEMA COMPLIANCE: Does it have all required keys for the target model?
+2. COMPLETENESS: Are prompts detailed and descriptive enough?
+3. PARAMETER VALIDITY: Are values within acceptable ranges?
+4. VALIDITY: Is it valid JSON with proper formatting?
 
 Respond with a JSON object containing:
 {
@@ -120,44 +219,17 @@ Respond with a JSON object containing:
   "feedback": "Your detailed feedback here. If satisfactory, explain why. If not, explain what's missing or could be improved."
 }
 
-Be constructive but not overly critical. A dictionary is satisfactory if it reasonably captures the prompt's intent, even if not perfect. You must output valid JSON.`;
-
-const midjourneyCriticSystemPrompt = `You are a quality assurance expert for AI image prompt structures. Your job is to review ImagePromptSchema dictionaries and ensure they follow the required format.
-
-The ImagePromptSchema MUST have exactly these keys:
-- "subject" (string): Detailed description of the main focus
-- "medium" (string): Artistic medium
-- "style" (array): List of artistic styles
-- "lighting" (string): Lighting description
-- "color_palette" (array): List of colors
-- "composition" (string): Camera/framing details
-
-Evaluate based on:
-1. SCHEMA COMPLIANCE: Does it have all 6 required keys with correct types?
-2. DESCRIPTIVENESS: Are the values detailed and evocative enough for image generation?
-3. VALIDITY: Is it valid JSON with proper formatting?
-
-Respond with a JSON object containing:
-{
-  "is_satisfactory": true/false,
-  "feedback": "Your detailed feedback here."
-}
-
-Be strict about schema compliance but constructive about content quality. You must output valid JSON.`;
+Be constructive but practical. A payload is satisfactory if it will produce good results in the target tool. You must output valid JSON.`;
 
 async function generatorNode(state: typeof AgentState.State): Promise<Partial<typeof AgentState.State>> {
   const attemptCount = state.attempt_count + 1;
-  const isMidjourney = state.mode === "midjourney";
-  const systemPrompt = isMidjourney ? midjourneySystemPrompt : standardSystemPrompt;
+  const model = state.mode as ModelType;
+  const systemPrompt = getSystemPrompt(model);
   
-  let userMessage = isMidjourney
-    ? `Transform this image idea into an ImagePromptSchema:\n\n"${state.input_text}"`
-    : `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"`;
+  let userMessage = `Transform this image/video idea into a ${model.toUpperCase()} prompt payload:\n\n"${state.input_text}"`;
   
   if (state.critique_feedback && state.current_structure) {
-    userMessage = isMidjourney
-      ? `Transform this image idea into an ImagePromptSchema:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the structure based on this feedback.`
-      : `Convert this prompt into a structured dictionary:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the dictionary based on this feedback.`;
+    userMessage = `Transform this image/video idea into a ${model.toUpperCase()} prompt payload:\n\n"${state.input_text}"\n\nPrevious attempt:\n${state.current_structure}\n\nFeedback to address:\n${state.critique_feedback}\n\nPlease improve the structure based on this feedback.`;
   }
   
   let jsonText: string;
@@ -186,12 +258,9 @@ async function generatorNode(state: typeof AgentState.State): Promise<Partial<ty
 }
 
 async function criticNode(state: typeof AgentState.State): Promise<Partial<typeof AgentState.State>> {
-  const isMidjourney = state.mode === "midjourney";
-  const systemPrompt = isMidjourney ? midjourneyCriticSystemPrompt : criticSystemPrompt;
+  const model = state.mode as ModelType;
   
-  const userMessage = isMidjourney
-    ? `Original image idea: "${state.input_text}"\n\nGenerated ImagePromptSchema:\n${state.current_structure}\n\nEvaluate this structure for schema compliance and quality.`
-    : `Original prompt: "${state.input_text}"\n\nGenerated dictionary:\n${state.current_structure}\n\nEvaluate this dictionary and provide your assessment.`;
+  const userMessage = `Original prompt: "${state.input_text}"\n\nTarget model: ${model.toUpperCase()}\n\nGenerated JSON payload:\n${state.current_structure}\n\nEvaluate this payload for schema compliance and quality.`;
   
   let responseText: string;
   
@@ -199,7 +268,7 @@ async function criticNode(state: typeof AgentState.State): Promise<Partial<typeo
   const response = await anthropic.messages.create({
     model: "claude-sonnet-4-5",
     max_tokens: 1024,
-    system: systemPrompt,
+    system: criticSystemPrompt,
     messages: [
       { role: "user", content: userMessage },
     ],
@@ -276,18 +345,18 @@ export async function registerRoutes(
         });
       }
 
-      const { prompt, mode = "standard" } = req.body;
+      const { prompt, model = "sdxl" } = req.body;
       
       if (!prompt || typeof prompt !== "string") {
         return res.status(400).json({ error: "Prompt is required" });
       }
 
-      const validModes = ["standard", "midjourney"];
-      const selectedMode = validModes.includes(mode) ? mode : "standard";
+      const validModels: ModelType[] = ["sdxl", "midjourney", "dalle3", "comfyui"];
+      const selectedModel = validModels.includes(model as ModelType) ? model : "sdxl";
 
       const result = await compiledGraph.invoke({
         input_text: prompt,
-        mode: selectedMode,
+        mode: selectedModel,
       });
 
       let structured: Record<string, unknown>;
@@ -302,7 +371,7 @@ export async function registerRoutes(
 
       res.json({
         structured,
-        mode: selectedMode,
+        model: selectedModel,
         debug: {
           total_attempts: result.attempt_count,
           is_satisfactory: result.is_satisfactory,
