@@ -1,0 +1,36 @@
+Act as a Senior Product Designer and Full Stack Engineer. I want to rebrand "Mode A" from "Data Mode" (which feels too technical) to "Productivity Mode" (which appeals to general users).
+
+Please implement the following changes across the Frontend and Backend:
+
+### 1. UI REBRANDING (Home & Components)
+* **Rename:** Change all instances of "Data Mode" to **"Productivity Mode"**.
+* **Icon:** Update the icon for this mode to a "Checklist", "Lightning Bolt", or "Clipboard" icon (instead of the database cylinder).
+* **Description:** Change the description text to:
+    **"Turn brain dumps into Action Plans. Perfect for tasks, itineraries, and meeting notes."**
+
+### 2. UPDATE THE "MODE A" EXAMPLE CARD
+* Replace the current "Ticket/Bug" example with this specific "Life Admin" use case to show everyday value:
+    * **Input Label:** "Natural Language"
+    * **Input Text:** "I need to plan a kid's birthday party for Saturday. Need a clown, a cake (chocolate), invite the whole class (20 kids), and buy balloons. Budget is $200."
+    * **Output Label:** "Structured Plan"
+    * **Output JSON:** (Render this inside the gray code block)
+      ```json
+      {
+        "event": "Birthday Party",
+        "date": "Next Saturday",
+        "budget": 200,
+        "shopping_list": ["Cake (Chocolate)", "Balloons"],
+        "tasks": ["Hire Clown", "Send Invitations (20 kids)"]
+      }
+      ```
+
+### 3. BACKEND SYSTEM PROMPT (The "Executive Assistant" Persona)
+* Locate the System Prompt for this mode (GPT-4o-mini).
+* **New Instruction:** "You are an expert Executive Assistant. Your goal is to structure the user's messy natural language into clean, organized JSON summaries. Focus on extracting Dates, Tasks, Lists, Budgets, and People. If the user input is vague, organize it into logical categories like 'action_items', 'events', or 'shopping_list'."
+
+### 4. DOCUMENTATION UPDATE
+* Update `Docs.tsx` to reflect this change.
+* Rename "Mode A: For Developers" to **"Mode A: Productivity"**.
+* Update the description to: "Turn messy thoughts into organized lists and schedules."
+
+Implement this rebrand now.

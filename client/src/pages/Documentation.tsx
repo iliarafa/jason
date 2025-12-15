@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowLeft, Sparkles, AlertTriangle, Workflow, Layers, Braces, Database, Palette, CheckCircle, Globe } from "lucide-react";
+import { ArrowLeft, Sparkles, AlertTriangle, Workflow, Layers, Braces, ClipboardList, Palette, CheckCircle, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -83,22 +83,19 @@ export default function Documentation() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white dark:bg-card rounded-xl shadow-sm p-6 h-full">
                 <div className="flex items-center gap-2 mb-3">
-                  <Database className="w-5 h-5 text-[#7be382]" />
-                  <h3 className="font-semibold">Mode A: For Developers</h3>
+                  <ClipboardList className="w-5 h-5 text-[#7be382]" />
+                  <h3 className="font-semibold">Mode A: Productivity</h3>
                 </div>
                 <p className="text-gray-600 dark:text-muted-foreground mb-4">
-                  Turn messy text into API-ready code for CRMs and automation.
+                  Turn messy thoughts into organized lists and schedules.
                 </p>
                 <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
 {`{
-  "intent": "create_ticket",
-  "ticket": {
-    "title": "Auth Crash",
-    "priority": "critical",
-    "assignee": "Sarah",
-    "tags": ["bug", "backend"]
-  },
-  "notify_slack": true
+  "event": "Birthday Party",
+  "date": "Next Saturday",
+  "budget": 200,
+  "shopping_list": ["Cake (Chocolate)", "Balloons"],
+  "tasks": ["Hire Clown", "Send Invitations (20 kids)"]
 }`}
                 </div>
               </div>

@@ -6,7 +6,7 @@ import PricingModal from "@/components/PricingModal";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Terminal, Database, Image } from "lucide-react";
+import { Terminal, ClipboardList, Image } from "lucide-react";
 
 interface DebugInfo {
   total_attempts: number;
@@ -97,8 +97,8 @@ export default function Home() {
                   className="gap-2"
                   data-testid="button-mode-standard"
                 >
-                  <Database className="w-4 h-4" />
-                  Standard Data
+                  <ClipboardList className="w-4 h-4" />
+                  Productivity Mode
                 </Button>
                 <Button
                   variant={mode === "midjourney" ? "default" : "ghost"}

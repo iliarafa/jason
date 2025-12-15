@@ -42,58 +42,49 @@ const AgentState = Annotation.Root({
   }),
 });
 
-const standardSystemPrompt = `You are an expert at analyzing natural language prompts and converting them into structured dictionaries for AI systems.
+const standardSystemPrompt = `You are an expert Executive Assistant. Your goal is to structure the user's messy natural language into clean, organized JSON summaries.
 
-Transform the user's casual prompt into a well-organized JSON dictionary that captures all the information, intent, and structure implied by their words.
+Focus on extracting:
+- Dates and deadlines
+- Tasks and action items
+- Lists (shopping, to-do, etc.)
+- Budgets and numbers
+- People and assignments
+
+If the user input is vague, organize it into logical categories like "action_items", "events", "shopping_list", "deadlines", or "notes".
 
 Rules:
 1. Use snake_case keys derived from concepts in the prompt
 2. Create nested dictionaries when there are hierarchical relationships
 3. Use arrays/lists when multiple items of the same type exist
 4. Infer structure from bullets, numbering, or logical groupings
-5. Include keys like "identity", "task", "objective", "specifications", "constraints", "output_format" when relevant - but ONLY when the prompt implies them
-6. Add any other keys that meaningfully capture the prompt's intent
-7. Nest dictionaries as deeply as needed to preserve meaning
-8. Return ONLY valid JSON with double-quoted strings, no trailing commas, no markdown fences
+5. Extract dates, times, budgets, and quantities as appropriate types
+6. Return ONLY valid JSON with double-quoted strings, no trailing commas, no markdown fences
 
-Example 1 - Simple prompt:
-Input: "Will it snow this weekend? Do I need to put on snow tyres? Don't reference the Weather Channel."
+Example 1 - Life admin:
+Input: "I need to plan a kid's birthday party for Saturday. Need a clown, a cake (chocolate), invite the whole class (20 kids), and buy balloons. Budget is $200."
 Output:
 {
-  "identity": "an elite weatherman who is also a car enthusiast",
-  "task": "check weekend weather and report",
-  "objective": "determine if snow tyres are needed",
-  "constraints": {
-    "sources_to_avoid": ["Weather Channel"]
-  },
-  "response_format": "tv weather report"
+  "event": "Birthday Party",
+  "date": "Saturday",
+  "budget": 200,
+  "shopping_list": ["Cake (Chocolate)", "Balloons"],
+  "tasks": ["Hire Clown", "Send Invitations (20 kids)"]
 }
 
-Example 2 - Complex prompt with lists:
-Input: "Create a recipe app. It should have user accounts, a search feature for recipes by ingredient, and the ability to save favorites. Use a modern design."
+Example 2 - Meeting notes:
+Input: "Team sync: Sarah will handle the API docs by Friday, Mike is blocked on the database migration, we need to schedule a design review next week."
 Output:
 {
-  "project_type": "recipe application",
-  "features": {
-    "authentication": {
-      "type": "user accounts",
-      "capabilities": ["signup", "login", "profile"]
-    },
-    "search": {
-      "method": "by ingredient",
-      "target": "recipes"
-    },
-    "favorites": {
-      "action": "save",
-      "user_specific": true
-    }
-  },
-  "design": {
-    "style": "modern"
-  }
+  "meeting_type": "Team Sync",
+  "action_items": [
+    {"assignee": "Sarah", "task": "Handle API docs", "deadline": "Friday"},
+    {"assignee": "Mike", "task": "Database migration", "status": "blocked"}
+  ],
+  "follow_ups": ["Schedule design review next week"]
 }
 
-Analyze the prompt deeply. Extract all explicit and implicit information into a logical, hierarchical structure. You must output valid JSON.`;
+Transform the user's messy thoughts into organized, actionable structures. You must output valid JSON.`;
 
 const midjourneySystemPrompt = `You are an expert AI Art Curator. Transform the user's idea into a detailed, attribute-rich prompt structure suitable for high-end image generation.
 
