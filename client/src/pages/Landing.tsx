@@ -16,9 +16,7 @@ export default function Landing() {
           <span 
             className="text-2xl sm:text-4xl font-bold tracking-tight cursor-pointer text-gray-900 green-shuffle"
             data-testid="link-speakjson"
-          >
-            SpeakJSON
-          </span>
+          >Just JSON</span>
         </Link>
       </div>
     </div>
