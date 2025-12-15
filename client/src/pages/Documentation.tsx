@@ -86,9 +86,7 @@ export default function Documentation() {
                   <ClipboardList className="w-5 h-5 text-[#7be382]" />
                   <h3 className="font-semibold">Mode A: Productivity</h3>
                 </div>
-                <p className="text-gray-600 dark:text-muted-foreground mb-4">
-                  Turn messy thoughts into organized lists and schedules.
-                </p>
+                <p className="text-gray-600 dark:text-muted-foreground mb-4">Turn unstructured thoughts into organized lists and schedules.</p>
                 <div className="bg-gray-100 dark:bg-muted rounded-lg p-4 font-mono text-xs overflow-x-auto whitespace-pre">
 {`{
   "event": "Birthday Party",
