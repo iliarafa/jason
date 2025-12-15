@@ -42,49 +42,38 @@ const AgentState = Annotation.Root({
   }),
 });
 
-const standardSystemPrompt = `You are an expert Executive Assistant. Your goal is to structure the user's messy natural language into clean, organized JSON summaries.
+const standardSystemPrompt = `You are an expert at analyzing natural language prompts and converting them into structured dictionaries for AI systems.
 
-Focus on extracting:
-- Dates and deadlines
-- Tasks and action items
-- Lists (shopping, to-do, etc.)
-- Budgets and numbers
-- People and assignments
-
-If the user input is vague, organize it into logical categories like "action_items", "events", "shopping_list", "deadlines", or "notes".
+Your task is to take a casual, conversational prompt and transform it into a well-structured dictionary with the following keys:
+- "identity": Who or what the AI should act as
+- "task": The main action or goal to accomplish
+- "objective": The underlying purpose or desired outcome
+- "constraints": Any limitations, restrictions, or things to avoid
+- "output_format": How the response should be structured
+- "specifications": Additional details, preferences, or requirements
 
 Rules:
 1. Use snake_case keys derived from concepts in the prompt
-2. Create nested dictionaries when there are hierarchical relationships
-3. Use arrays/lists when multiple items of the same type exist
-4. Infer structure from bullets, numbering, or logical groupings
-5. Extract dates, times, budgets, and quantities as appropriate types
-6. Return ONLY valid JSON with double-quoted strings, no trailing commas, no markdown fences
+2. Infer reasonable values even if not explicitly stated
+3. Keep values concise but complete
+4. Return ONLY valid JSON with double-quoted strings, no trailing commas, no markdown fences
 
-Example 1 - Life admin:
-Input: "I need to plan a kid's birthday party for Saturday. Need a clown, a cake (chocolate), invite the whole class (20 kids), and buy balloons. Budget is $200."
+Example:
+Input: "Check if it will snow this weekend and if I need snow tires. Don't reference the Weather Channel."
 Output:
 {
-  "event": "Birthday Party",
-  "date": "Saturday",
-  "budget": 200,
-  "shopping_list": ["Cake (Chocolate)", "Balloons"],
-  "tasks": ["Hire Clown", "Send Invitations (20 kids)"]
+  "identity": "Weather and automotive advisor",
+  "task": "Check weekend weather forecast for snow",
+  "objective": "Determine if snow tires are necessary",
+  "constraints": ["Do not reference the Weather Channel"],
+  "output_format": "Brief weather summary with tire recommendation",
+  "specifications": {
+    "time_frame": "This weekend",
+    "focus": "Snow conditions and tire safety"
+  }
 }
 
-Example 2 - Meeting notes:
-Input: "Team sync: Sarah will handle the API docs by Friday, Mike is blocked on the database migration, we need to schedule a design review next week."
-Output:
-{
-  "meeting_type": "Team Sync",
-  "action_items": [
-    {"assignee": "Sarah", "task": "Handle API docs", "deadline": "Friday"},
-    {"assignee": "Mike", "task": "Database migration", "status": "blocked"}
-  ],
-  "follow_ups": ["Schedule design review next week"]
-}
-
-Transform the user's messy thoughts into organized, actionable structures. You must output valid JSON.`;
+Transform the user's casual prompt into a structured dictionary for AI systems. You must output valid JSON.`;
 
 const midjourneySystemPrompt = `You are an expert AI Art Curator. Transform the user's idea into a detailed, attribute-rich prompt structure suitable for high-end image generation.
 
@@ -173,37 +162,22 @@ async function generatorNode(state: typeof AgentState.State): Promise<Partial<ty
   
   let jsonText: string;
   
-  if (isMidjourney) {
-    // Use Anthropic Claude for creative/midjourney mode
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-5",
-      max_tokens: 1024,
-      system: systemPrompt,
-      messages: [
-        { role: "user", content: userMessage },
-      ],
-    });
-    
-    const textBlock = response.content.find(block => block.type === "text");
-    const rawText = textBlock?.type === "text" ? textBlock.text.trim() : "{}";
-    
-    // Extract JSON from markdown code blocks if present
-    const jsonMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)```/);
-    jsonText = jsonMatch ? jsonMatch[1].trim() : rawText;
-  } else {
-    // Use OpenAI GPT-4o-mini for standard/data mode
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userMessage },
-      ],
-      response_format: { type: "json_object" },
-      max_tokens: 1024,
-    });
-    
-    jsonText = response.choices[0]?.message?.content?.trim() || "{}";
-  }
+  // Use Anthropic Claude for all modes
+  const response = await anthropic.messages.create({
+    model: "claude-sonnet-4-5",
+    max_tokens: 1024,
+    system: systemPrompt,
+    messages: [
+      { role: "user", content: userMessage },
+    ],
+  });
+  
+  const textBlock = response.content.find(block => block.type === "text");
+  const rawText = textBlock?.type === "text" ? textBlock.text.trim() : "{}";
+  
+  // Extract JSON from markdown code blocks if present
+  const jsonMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)```/);
+  jsonText = jsonMatch ? jsonMatch[1].trim() : rawText;
   
   return {
     current_structure: jsonText,
@@ -221,37 +195,22 @@ async function criticNode(state: typeof AgentState.State): Promise<Partial<typeo
   
   let responseText: string;
   
-  if (isMidjourney) {
-    // Use Anthropic Claude for creative/midjourney mode
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-5",
-      max_tokens: 1024,
-      system: systemPrompt,
-      messages: [
-        { role: "user", content: userMessage },
-      ],
-    });
-    
-    const textBlock = response.content.find(block => block.type === "text");
-    const rawText = textBlock?.type === "text" ? textBlock.text.trim() : "{}";
-    
-    // Extract JSON from markdown code blocks if present
-    const jsonMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)```/);
-    responseText = jsonMatch ? jsonMatch[1].trim() : rawText;
-  } else {
-    // Use OpenAI GPT-4o-mini for standard/data mode
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userMessage },
-      ],
-      response_format: { type: "json_object" },
-      max_tokens: 1024,
-    });
-    
-    responseText = response.choices[0]?.message?.content?.trim() || "{}";
-  }
+  // Use Anthropic Claude for all modes
+  const response = await anthropic.messages.create({
+    model: "claude-sonnet-4-5",
+    max_tokens: 1024,
+    system: systemPrompt,
+    messages: [
+      { role: "user", content: userMessage },
+    ],
+  });
+  
+  const textBlock = response.content.find(block => block.type === "text");
+  const rawText = textBlock?.type === "text" ? textBlock.text.trim() : "{}";
+  
+  // Extract JSON from markdown code blocks if present
+  const jsonMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)```/);
+  responseText = jsonMatch ? jsonMatch[1].trim() : rawText;
   
   let isSatisfactory = true;
   let feedback = "Satisfactory";

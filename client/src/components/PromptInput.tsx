@@ -13,9 +13,9 @@ interface PromptInputProps {
 }
 
 const placeholders: Record<Mode, string> = {
-  standard: `Describe your task, plan, or loose thoughts...
+  standard: `Describe your prompt for an AI system...
 
-Example: I need to plan a kid's birthday party for Saturday. Need a clown, a cake (chocolate), invite the whole class (20 kids), and buy balloons. Budget is $200.`,
+Example: Check if it will snow this weekend and if I need snow tires. Don't reference the Weather Channel.`,
   midjourney: `Describe your artistic concept...
 
 Example: A futuristic city made of crystal, neon lighting, cinematic style, shot on 35mm lens.`,

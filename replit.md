@@ -29,15 +29,15 @@ Preferred communication style: Simple, everyday language.
 - **Key Endpoint**: `POST /api/convert` - accepts natural language prompt, returns structured dictionary with debug info
 - **Build Process**: esbuild for server bundling, Vite for client
 
-### AI Integration (Hybrid Model Architecture)
-- **Standard Mode**: OpenAI GPT-4o-mini for structured data dictionaries
-- **Midjourney Mode**: Anthropic Claude (claude-sonnet-4-5) for creative image prompts
+### AI Integration (Unified Claude Architecture)
+- **All Modes**: Anthropic Claude (claude-sonnet-4-5) for both Developer Mode and Creative Mode
+- **Developer Mode**: Prompt-engineering focus with structured keys (identity, task, objective, constraints, output_format, specifications)
+- **Creative Mode**: Image prompt schema with keys (subject, medium, style, lighting, color_palette, composition)
 - **Pattern**: LangGraph StateGraph with self-correcting reflexion loop
 - **Architecture**: Generator node creates JSON, Critic node validates and provides feedback
-- **JSON Mode**: OpenAI uses `response_format: { type: "json_object" }`, Anthropic responses are parsed for JSON
+- **JSON Extraction**: Claude responses are parsed for JSON (extracts from markdown code blocks if present)
 - **Max Retries**: 3 attempts before returning best result
 - **Configuration**: 
-  - OpenAI: `AI_INTEGRATIONS_OPENAI_API_KEY`, `AI_INTEGRATIONS_OPENAI_BASE_URL`
   - Anthropic: `AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`
 
 ### LangGraph Implementation
@@ -84,8 +84,7 @@ shared/           # Shared types and schemas
 ## External Dependencies
 
 ### AI Services
-- **OpenAI API**: Used for Standard Data mode with GPT-4o-mini model. Uses Replit AI Integrations (no API key required, billed to Replit credits). Environment variables: `AI_INTEGRATIONS_OPENAI_API_KEY`, `AI_INTEGRATIONS_OPENAI_BASE_URL`.
-- **Anthropic API**: Used for Midjourney Prompt mode with Claude claude-sonnet-4-5 model. Uses Replit AI Integrations (no API key required, billed to Replit credits). Environment variables: `AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`.
+- **Anthropic API**: Used for ALL modes (Developer Mode and Creative Mode) with Claude claude-sonnet-4-5 model. Uses Replit AI Integrations (no API key required, billed to Replit credits). Environment variables: `AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`.
 
 ### Database
 - **PostgreSQL**: Configured via `DATABASE_URL` environment variable. Drizzle ORM handles schema migrations.
