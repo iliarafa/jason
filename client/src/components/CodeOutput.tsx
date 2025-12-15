@@ -55,7 +55,7 @@ function formatMidjourneyCommand(jsonStr: string): string {
     
     if (!prompt || !parameters) return jsonStr;
     
-    let command = `/imagine prompt:${prompt}`;
+    let command = prompt;
     
     if (parameters.ar) command += ` --ar ${parameters.ar}`;
     if (parameters.v) command += ` --v ${parameters.v}`;
